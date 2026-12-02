@@ -13,6 +13,13 @@ The title screen is the meadow itself, framed from a still camera on a broad gre
 - **cosy**: the meadow as it is. Nothing to do but be there.
 - **colorify**: the valley has gone gray under a heavy overcast. Touching it from the ground brings the color back: steps, your hand, rolling, and above all grass angels, which bloom a wide circle. Color bleeds a few meters outward from wherever you have been. As the valley comes back the clouds thin and part, and when it is all green the sky is clear. Progress is saved in the browser, and the card says in words how far along you are. Touching from the air does not count.
 
+## Go touch real grass
+
+The meadow would rather you left. On the card:
+
+- **Remind me** is a dial: drag it round, scroll over it, or use the arrow keys to pick anywhere from off to two hours. When the time is up a soft chime plays, a notification says "time to go touch grass!" (the browser asks once for leave to show it), and the timer starts over. The countdown shows in the tab title and, while you play, in the corner. It keeps time by the clock, so it runs behind the menu, after Esc lets go of the mouse, and in a background tab, though a browser may let a hidden tab's timer run up to a minute late.
+- **Nag me** sets how often lines drift up while you are in the meadow: off, gently (every few minutes, never pushy), or relentlessly (more often and more pointed the longer you stay, quoting your own blade count and minutes back at you).
+
 ## Night
 
 Night brings a moon, fireflies and the real sky: the brightest stars of fifteen or so constellations at their actual positions, as they stand right now over the Sonoma County hills where the Windows XP wallpaper was photographed (38.25°N, 122.41°W), turning at the real rate from your clock. Lie on your back and the constellation figures fade in. The 94 named stars use J2000 positions and naked-eye magnitudes, checked against the Yale Bright Star Catalogue (all within 0.01°); the faint stars between them are random filler.
@@ -45,7 +52,8 @@ Then open http://localhost:5391 (`PORT=8080 yarn start` for another port). The p
 | double-tap Space | fly, as in Minecraft's creative mode: Space rises, Shift sinks, touching the ground lands, double-tap again to drop |
 | hold click | run your hand through the grass where you look, from any height |
 | E | lie down; lie still to sweep a grass angel, A/D to roll over and over, W/S to shuffle along; E again stands you up |
-| Esc | pause; the card picks cosy or colorify, the light (clear day, golden hour or night) and how long traces last |
+| Esc | let go of the mouse to do something else; the meadow and your reminder keep going, and a click steps you back in |
+| Tab | open the menu: cosy or colorify, the light (clear day, golden hour or night), how long traces last, and reminders |
 
 ## System
 
@@ -56,6 +64,7 @@ Then open http://localhost:5391 (`PORT=8080 yarn start` for another port). The p
 - `src/world/light.ts`: the two palettes (clear day, golden hour) and the light, fog and trail glsl the materials share.
 - `src/world/stars.ts`: the night sky, constellations and the sidereal clock for Sonoma.
 - `src/world/ground.ts`, `sky.ts`, `pollen.ts`, `fireflies.ts`: the rest of the scene.
+- `src/nudge.ts`, `src/dial.ts`: the reminder timer, its chime and dial, and the nag lines.
 - `src/player.ts`: walking, Minecraft-style flying, the hand brush, rolling and the angel.
 - `src/page/`: the html template and stylesheet the build fills in.
 

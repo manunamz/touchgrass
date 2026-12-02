@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 
+import { Dial } from './dial';
+import { Nag, Nudges } from './nudge';
 import { Mode, Player } from './player';
 import { Bloom } from './world/bloom';
 import { Fireflies } from './world/fireflies';
@@ -16,6 +18,8 @@ const BLADES_PER_M2 = 90;
 const FADE_KEY = 'touch-grass:fade';
 const LIGHT_KEY = 'touch-grass:light';
 const GAME_KEY = 'touch-grass:game';
+const NAG_KEY = 'touch-grass:nag';
+const TIMER_KEY = 'touch-grass:timer';
 const VALLEY_KEY = 'touch-grass:valley';
 // paths regrow this many times slower than pressed grass stands back up
 const WEAR_SLOWER = 15;
@@ -187,11 +191,46 @@ choices('fade', savedFade && Number(savedFade) > 0 ? savedFade : '45', (v) => {
 const savedLight = recall(LIGHT_KEY);
 choices('light', savedLight && PALETTES[savedLight] ? savedLight : 'clear day', (v) => applyPalette(PALETTES[v], shared));
 
+// the nudges to go and touch real grass: a timer set on a dial, and nag lines in the meadow
+const nudges = new Nudges({
+  line: el<HTMLDivElement>('nag'),
+  seconds: () => seconds,
+  blades: () => blades,
+  playing: () => stage !== 'menu',
+});
+const savedNag = recall(NAG_KEY);
+choices('nag', savedNag === 'off' || savedNag === 'relentlessly' ? savedNag : 'gently', (v) => nudges.push(v as Nag));
+const timerOut = el<HTMLSpanElement>('timer-left');
+let timerMinutes = 0;
+const showTimer = (minutes: number): void => {
+  timerMinutes = minutes;
+  const left = nudges.left;
+  el<HTMLSpanElement>('timer-every').textContent = !minutes ? 'off'
+    : left === null ? `every ${minutes} min` : `every ${minutes} min · next in ${left}`;
+};
+const savedTimer = Number(recall(TIMER_KEY)) || 0;
+new Dial(el<HTMLDivElement>('dial'), {
+  max: 120,
+  initial: savedTimer,
+  onChange: (minutes, done) => {
+    showTimer(minutes);
+    if (!done) return;
+    nudges.wake();
+    if (minutes) nudges.askToNotify();
+    nudges.every(minutes);
+    remember(TIMER_KEY, String(minutes));
+  },
+});
+showTimer(savedTimer);
+nudges.every(savedTimer);
+// any click on the page lets the chime play later
+document.addEventListener('pointerdown', () => nudges.wake());
+
 // the card's words follow the game and whether you have stepped in yet
 let started = false;
 const showCard = (): void => {
-  const paused = colorify ? 'Paused. The color you brought back stays.'
-                          : 'Paused. The grass keeps standing back up while you are away.';
+  const paused = colorify ? 'The menu. The meadow carries on behind it, and the color you brought back stays.'
+                          : 'The menu. The meadow carries on behind it, and so does your reminder.';
   el<HTMLParagraphElement>('lede').textContent = started ? paused : colorify ? COLORIFY_INTRO : COSY_INTRO;
   const words = el<HTMLParagraphElement>('progress');
   words.hidden = !colorify;
@@ -214,55 +253,89 @@ el<HTMLButtonElement>('restart').addEventListener('click', () => {
   showCard();
 });
 
-// pointer lock holds the mouse for looking; losing it (Esc) pauses into the card. A browser that
-// will not lock still plays, looking while a button is held, and Esc pauses by hand.
-let playing = false;
+// Three stages. In the meadow the mouse is held for looking. Esc lets go of it (and so does
+// switching windows): you are away, free to do other things while the meadow and the reminder
+// keep going, and a click steps you back in. Tab opens the menu, the card, from either. A browser
+// that will not hold the mouse still plays, looking while a button is held.
+type Stage = 'menu' | 'meadow' | 'away';
+let stage: Stage = 'menu';
 let locked = false;
-const setPlaying = (on: boolean): void => {
-  playing = on;
-  veil.hidden = on;
-  hud.hidden = !on;
-  crosshair.hidden = !on;
-  if (on) return;
+let lockWorks = false;
+const awayNote = el<HTMLDivElement>('away');
+const setStage = (next: Stage): void => {
+  stage = next;
+  veil.hidden = stage !== 'menu';
+  hud.hidden = stage === 'menu';
+  crosshair.hidden = stage !== 'meadow';
+  awayNote.hidden = stage !== 'away';
+  if (stage === 'meadow') return;
   player.releaseAll();
   saveValley();
+  if (stage !== 'menu') return;
+  if (locked) document.exitPointerLock();
   el<HTMLButtonElement>('go').textContent = 'Back to the meadow';
   showCard();
+  el<HTMLButtonElement>('go').focus();
 };
-const playUnlocked = (err: unknown): void => {
-  console.warn('no pointer lock, looking by dragging instead', err);
-  setPlaying(true);
-};
-el<HTMLButtonElement>('go').addEventListener('click', () => {
-  leaveTitle();
+const enterMeadow = (): void => {
+  const failed = (err: unknown): void => {
+    // once holding the mouse has worked, a refusal is the browser's short wait after Esc:
+    // stay away and let the next click try again
+    if (lockWorks) {
+      console.warn('the browser would not hold the mouse yet; click again in a moment', err);
+      return;
+    }
+    console.warn('no pointer lock, looking by dragging instead', err);
+    setStage('meadow');
+  };
   try {
     // newer browsers return a promise and reject it; older ones fire pointerlockerror
     const asked = canvas.requestPointerLock() as unknown as Promise<void> | undefined;
-    if (asked instanceof Promise) asked.catch(playUnlocked);
+    if (asked instanceof Promise) asked.catch(failed);
   } catch (err) {
-    playUnlocked(err);
+    failed(err);
   }
+};
+el<HTMLButtonElement>('go').addEventListener('click', () => {
+  leaveTitle();
+  enterMeadow();
 });
 document.addEventListener('pointerlockchange', () => {
   locked = document.pointerLockElement === canvas;
-  setPlaying(locked);
+  if (locked) {
+    lockWorks = true;
+    setStage('meadow');
+  } else if (stage === 'meadow') {
+    setStage('away');
+  }
 });
-document.addEventListener('pointerlockerror', playUnlocked);
 let held = false;
 document.addEventListener('mousemove', (e) => {
-  if (playing && (locked || held)) player.look(e.movementX, e.movementY);
+  if (stage === 'meadow' && (locked || held)) player.look(e.movementX, e.movementY);
 });
 canvas.addEventListener('mousedown', (e) => {
+  if (stage === 'away') {
+    enterMeadow();
+    return;
+  }
   held = true;
-  if (playing && e.button === 0) player.brushing = true;
+  if (stage === 'meadow' && e.button === 0) player.brushing = true;
 });
 document.addEventListener('mouseup', (e) => {
   held = false;
   if (e.button === 0) player.brushing = false;
 });
 document.addEventListener('keydown', (e) => {
-  if (playing && !locked && e.code === 'Escape') setPlaying(false);
-  else if (playing && player.press(e.code, e.repeat)) e.preventDefault();
+  if (e.code === 'Tab' && stage !== 'menu') {
+    e.preventDefault();
+    setStage('menu');
+  } else if (e.code === 'Escape' && stage === 'menu' && started) {
+    setStage('away');
+  } else if (e.code === 'Escape' && stage === 'meadow' && !locked) {
+    setStage('away');
+  } else if (stage === 'meadow' && player.press(e.code, e.repeat)) {
+    e.preventDefault();
+  }
 });
 document.addEventListener('keyup', (e) => player.release(e.code));
 window.addEventListener('blur', () => player.releaseAll());
@@ -296,6 +369,10 @@ const showHud = (): void => {
   const gait = player.rolling ? 'rolling' : player.sprinting ? 'sprinting' : '';
   modeOut.textContent = gait ? `${MODE_NAMES[player.mode]}, ${gait}` : MODE_NAMES[player.mode];
   crosshair.classList.toggle('touching', player.brushing);
+  const left = nudges.left;
+  timerOut.parentElement!.hidden = left === null;
+  if (left !== null) timerOut.textContent = left;
+  if (stage === 'menu') showTimer(timerMinutes);
 };
 
 const clock = new THREE.Clock();
@@ -304,7 +381,8 @@ let sinceSave = 0;
 const frame = (): void => {
   const dt = Math.min(clock.getDelta(), 0.05);
   shared.uTime.value += dt;
-  if (playing) {
+  // the meadow runs whenever you are in it or away from it, just not behind the menu
+  if (stage !== 'menu') {
     seconds += dt;
     player.update(dt);
   }
@@ -330,6 +408,7 @@ const frame = (): void => {
   stars.update(dt, view.position, !titled && player.mode === 'lying' && !player.rolling);
   fireflies.update(dt, shared.uTime.value as number, view.position, night);
   renderer.render(scene, view);
+  nudges.update();
   showHud();
   requestAnimationFrame(frame);
 };

@@ -14,15 +14,18 @@
 </head>
 <body>
 <canvas id="view" aria-label="A first-person meadow of rolling grass hills"></canvas>
-<div class="crosshair" id="crosshair" aria-hidden="true"></div>
+<div class="crosshair" id="crosshair" aria-hidden="true" hidden></div>
 
 <div class="hud" id="hud" hidden>
   <div class="corner left"><span class="title">touch grass</span><span class="mode" id="mode">on foot</span></div>
   <div class="corner right">
     <div class="stat"><span id="blades">0</span><small>blades touched</small></div>
     <div class="stat"><span id="time">0:00</span><small>in the meadow</small></div>
+    <div class="stat" hidden><span id="timer-left">0:00</span><small>until real grass</small></div>
   </div>
-  <div class="keys" id="keys"><b>WASD</b> walk · <b>W W</b> sprint · <b>hold click</b> touch · <b>E</b> lie down, then <b>A D</b> roll · <b>Space Space</b> fly · <b>Esc</b> pause</div>
+  <div class="nag" id="nag" role="status" aria-live="polite"></div>
+  <div class="away" id="away" hidden><b>Mouse let go.</b> The meadow keeps going, and so does your reminder.<br><b>Click</b> to step back in · <b>Tab</b> for the menu</div>
+  <div class="keys" id="keys"><b>WASD</b> walk · <b>W W</b> sprint · <b>hold click</b> touch · <b>E</b> lie down, then <b>A D</b> roll · <b>Space Space</b> fly · <b>Esc</b> let go of the mouse · <b>Tab</b> menu</div>
 </div>
 
 <div class="veil opening" id="veil">
@@ -34,6 +37,7 @@
       <li><b>WASD</b> walk, double-tap <b>W</b> to sprint, <b>Shift</b> sneak, <b>Space</b> jump</li>
       <li><b>Hold click</b> run your hand through the grass</li>
       <li><b>E</b> lie down: lie still to make a grass angel, or <b>A</b>/<b>D</b> to roll down the hill (<b>E</b> again to stand)</li>
+      <li><b>Esc</b> lets go of the mouse so you can do other things; the meadow and your reminder keep going. <b>Tab</b> opens this menu</li>
       <li>Double-tap <b>Space</b> to fly, like Minecraft: <b>Space</b> up, <b>Shift</b> down, double-tap again to drop. Fly high and look down to see your path</li>
     </ul>
     <div class="row" role="group" aria-label="Game">
@@ -52,6 +56,17 @@
       <button type="button" class="seg" data-fade="12">a moment</button>
       <button type="button" class="seg" data-fade="45">a while</button>
       <button type="button" class="seg" data-fade="240">ages</button>
+    </div>
+    <div class="row reminders">
+      <span class="label">Remind me</span>
+      <div class="dial" id="dial" aria-label="Remind me to go outside every"></div>
+      <span class="every" id="timer-every">off</span>
+    </div>
+    <div class="row" role="group" aria-label="How much to nag">
+      <span class="label">Nag me</span>
+      <button type="button" class="seg" data-nag="off">off</button>
+      <button type="button" class="seg" data-nag="gently">gently</button>
+      <button type="button" class="seg" data-nag="relentlessly">relentlessly</button>
     </div>
     <button type="button" class="go" id="go">Step into the meadow</button>
     <p class="fine" id="fine">Best with a mouse and keyboard.</p>
