@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Touch Grass</title>
+<link rel="icon" type="image/svg+xml" href="/* build:icon */">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,650;1,9..144,400&family=DM+Sans:wght@400;500;600&display=swap">
+<style>
+/* build:style */
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="A first-person meadow of rolling grass hills"></canvas>
+<div class="crosshair" id="crosshair" aria-hidden="true"></div>
+
+<div class="hud" id="hud" hidden>
+  <div class="corner left"><span class="title">touch grass</span><span class="mode" id="mode">on foot</span></div>
+  <div class="corner right">
+    <div class="stat"><span id="blades">0</span><small>blades touched</small></div>
+    <div class="stat"><span id="time">0:00</span><small>in the meadow</small></div>
+  </div>
+  <div class="keys" id="keys"><b>WASD</b> walk · <b>W W</b> sprint · <b>hold click</b> touch · <b>E</b> lie down, then <b>A D</b> roll · <b>Space Space</b> fly · <b>Esc</b> pause</div>
+</div>
+
+<div class="veil opening" id="veil">
+  <div class="card">
+    <h1>touch grass</h1>
+    <p class="lede" id="lede"></p>
+    <p class="progress" id="progress" hidden></p>
+    <ul class="how">
+      <li><b>WASD</b> walk, double-tap <b>W</b> to sprint, <b>Shift</b> sneak, <b>Space</b> jump</li>
+      <li><b>Hold click</b> run your hand through the grass</li>
+      <li><b>E</b> lie down: lie still to make a grass angel, or <b>A</b>/<b>D</b> to roll down the hill (<b>E</b> again to stand)</li>
+      <li>Double-tap <b>Space</b> to fly, like Minecraft: <b>Space</b> up, <b>Shift</b> down, double-tap again to drop. Fly high and look down to see your path</li>
+    </ul>
+    <div class="row" role="group" aria-label="Game">
+      <span class="label">Play</span>
+      <button type="button" class="seg" data-game="cosy">cosy</button>
+      <button type="button" class="seg" data-game="colorify">colorify</button>
+    </div>
+    <div class="row" role="group" aria-label="Time of day">
+      <span class="label">Light</span>
+      <button type="button" class="seg" data-light="clear day">clear day</button>
+      <button type="button" class="seg" data-light="golden hour">golden hour</button>
+      <button type="button" class="seg" data-light="night">night</button>
+    </div>
+    <div class="row" role="group" aria-label="How long traces last">
+      <span class="label">Traces last</span>
+      <button type="button" class="seg" data-fade="12">a moment</button>
+      <button type="button" class="seg" data-fade="45">a while</button>
+      <button type="button" class="seg" data-fade="240">ages</button>
+    </div>
+    <button type="button" class="go" id="go">Step into the meadow</button>
+    <p class="fine" id="fine">Best with a mouse and keyboard.</p>
+    <button type="button" class="restart" id="restart" hidden>Start the valley over</button>
+  </div>
+</div>
+
+<script>
+/* build:script */
+</script>
+</body>
+</html>

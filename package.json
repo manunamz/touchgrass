@@ -1,0 +1,26 @@
+{
+  "name": "touch-grass",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A first-person meadow where every step and touch leaves a trace in fluffy grass that slowly stands back up.",
+  "author": {
+    "name": "manunamz",
+    "email": "manunamz@pm.me"
+  },
+  "scripts": {
+    "start": "node scripts/start.mjs",
+    "build": "rollup -c",
+    "clean": "del dist",
+    "rebuild": "yarn clean && yarn build",
+    "lint": "tsc --noEmit"
+  },
+  "packageManager": "yarn@4.18.1",
+  "devDependencies": {
+    "@rollup/plugin-typescript": "12.3.1",
+    "@types/three": "0.128.0",
+    "del-cli": "5.1.0",
+    "rollup": "4.68.8",
+    "tslib": "2.9.1",
+    "typescript": "5.9.3"
+  }
+}

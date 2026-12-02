@@ -1,0 +1,71 @@
+# <img src="logo/logo.svg" width="32" height="32" alt="" align="top"> Touch Grass
+
+[![underhood: no magic](https://underhood-badge.netlify.app/badges/code-only.svg)](https://underhood-badge.netlify.app)
+
+[![Demo: the title view of a green hill under a blue sky, then walking through the grass, running a hand through it, rolling, and flying up to see the trail; then colorify mode, where the valley is gray under overcast and touch brings the color back](media/demo.webp)](media/demo.mp4)
+
+A first-person meadow of rolling green hills under a blue sky. Every step and every touch presses the grass flat, like an angel in snow, and the grass slowly stands back up behind you. Tread the same way often enough and the grass wears down to a real dirt path, which takes far longer to grow back. Fly up and look down to see what you left.
+
+The title screen is the meadow itself, framed from a still camera on a broad green hill under a deep blue sky.
+
+## Two ways to play
+
+- **cosy**: the meadow as it is. Nothing to do but be there.
+- **colorify**: the valley has gone gray under a heavy overcast. Touching it from the ground brings the color back: steps, your hand, rolling, and above all grass angels, which bloom a wide circle. Color bleeds a few meters outward from wherever you have been. As the valley comes back the clouds thin and part, and when it is all green the sky is clear. Progress is saved in the browser, and the card says in words how far along you are. Touching from the air does not count.
+
+## Night
+
+Night brings a moon, fireflies and the real sky: the brightest stars of fifteen or so constellations at their actual positions, as they stand right now over the Sonoma County hills where the Windows XP wallpaper was photographed (38.25°N, 122.41°W), turning at the real rate from your clock. Lie on your back and the constellation figures fade in. The 94 named stars use J2000 positions and naked-eye magnitudes, checked against the Yale Bright Star Catalogue (all within 0.01°); the faint stars between them are random filler.
+
+## Install
+
+Needs Node 22 and Yarn 4 (`corepack enable` provides it).
+
+```bash
+$ yarn install
+```
+
+## Use
+
+```bash
+$ yarn start
+```
+
+Then open http://localhost:5391 (`PORT=8080 yarn start` for another port). The page is rebuilt when a source file changes; refresh to see it.
+
+`yarn build` writes just the page, `dist/index.html`, which opens in a browser without a server. It loads three.js and its fonts from the web, so it needs an internet connection. `yarn lint` type-checks.
+
+## Controls
+
+| Key | Does |
+|---|---|
+| WASD, Space | walk, jump |
+| double-tap W | sprint |
+| Shift | sneak (on foot), sink (flying) |
+| double-tap Space | fly, as in Minecraft's creative mode: Space rises, Shift sinks, touching the ground lands, double-tap again to drop |
+| hold click | run your hand through the grass where you look, from any height |
+| E | lie down; lie still to sweep a grass angel, A/D to roll over and over, W/S to shuffle along; E again stands you up |
+| Esc | pause; the card picks cosy or colorify, the light (clear day, golden hour or night) and how long traces last |
+
+## System
+
+- `src/world/trail.ts`: the trail map, a texture over the meadow that remembers how flat the grass is, which way it was pushed, and how worn the ground is by feet. It fades every frame and new touches are drawn into it on the gpu. Wear fades fifteen times slower than pressing, and about five passes over a spot wear it to dirt.
+- `src/world/grass.ts`: instanced blades in two layers, a dense one near you and a sparse one out to the haze. Each layer is a square that follows the camera and wraps, so blades keep their place in the world.
+- `src/world/bloom.ts`: colorify's life map: where the color is back. It never fades, spreads a little, and is saved and measured by reading it back.
+- `src/world/terrain.ts`: the ground height as one formula, shared by the page and the shaders.
+- `src/world/light.ts`: the two palettes (clear day, golden hour) and the light, fog and trail glsl the materials share.
+- `src/world/stars.ts`: the night sky, constellations and the sidereal clock for Sonoma.
+- `src/world/ground.ts`, `sky.ts`, `pollen.ts`, `fireflies.ts`: the rest of the scene.
+- `src/player.ts`: walking, Minecraft-style flying, the hand brush, rolling and the angel.
+- `src/page/`: the html template and stylesheet the build fills in.
+
+## References
+
+Everything here is written from scratch; nothing from these is copied or bundled.
+
+- **Look:** [*Bliss*](https://en.wikipedia.org/wiki/Bliss_(image)), the Windows XP wallpaper, photographed by Charles O'Rear in Sonoma County, California (Microsoft owns the image). The meadow, light and clouds are rebuilt to evoke it; the photo itself is not used. Its coordinates there, 38°15′N 122°25′W, place the night sky.
+- **Idea:** [Touch Some Grass](https://touchsomegrass-ivory.vercel.app/), a 2D meadow toy where you sweep a hand through golden grass.
+- **Grass:** [Fluffy Grass](https://fluffygrass.vercel.app/) by thebenezer ([source](https://github.com/thebenezer/FluffyGrass)), for the look of instanced three.js grass lit with soft, sky-bent normals.
+- **Controls:** Minecraft's creative-mode movement: double-tap Space to fly, Space and Shift to rise and sink, double-tap W to sprint, Shift to sneak. See the Minecraft Wiki on [controls](https://minecraft.wiki/w/Controls) and [flying](https://minecraft.wiki/w/Flying).
+- **Stars:** the [Yale Bright Star Catalogue](https://en.wikipedia.org/wiki/Bright_Star_Catalogue), 5th edition (Hoffleit & Warren, 1991; CDS catalog V/50), read from [this JSON copy](https://github.com/brettonw/YaleBrightStarCatalog), to check every named star's position and brightness. The constellation figures are the familiar Western stick figures, drawn by hand.
+- **Sidereal time:** the U.S. Naval Observatory's formula for [Greenwich mean sidereal time](https://aa.usno.navy.mil/faq/GAST), shifted to Sonoma's longitude.
