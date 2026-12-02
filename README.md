@@ -2,7 +2,7 @@
 
 [![underhood: no magic](https://underhood-badge.netlify.app/badges/code-only.svg)](https://underhood-badge.netlify.app)
 
-[![Demo: the title view of a green hill under a blue sky, then walking through the grass, running a hand through it, rolling, and flying up to see the trail; then colorify mode, where the valley is gray under overcast and touch brings the color back](media/demo.webp)](media/demo.mp4)
+[![Demo: the title view of a green hill under a blue sky; walking backward as a trail forms in the grass, running a hand through it, rolling, and flying up over the trail; the same meadow at golden hour, then at night lying back under the stars; then colorify mode, where the valley is gray under overcast and touch brings the color back](media/demo.webp)](media/demo.mp4)
 
 A first-person meadow of rolling green hills under a blue sky. Every step and every touch presses the grass flat, like an angel in snow, and the grass slowly stands back up behind you. Tread the same way often enough and the grass wears down to a real dirt path, which takes far longer to grow back. Fly up and look down to see what you left.
 
