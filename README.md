@@ -20,10 +20,6 @@ The meadow would rather you left. On the card:
 - **Remind me** is a dial: drag it round, scroll over it, or use the arrow keys to pick anywhere from off to two hours. When the time is up a soft chime plays, a notification says "time to go touch grass!" (the browser asks once for leave to show it), and the timer starts over. The countdown shows in the tab title and, while you play, in the corner. It keeps time by the clock, so it runs behind the menu, after Esc lets go of the mouse, and in a background tab, though a browser may let a hidden tab's timer run up to a minute late.
 - **Nag me** sets how often lines drift up while you are in the meadow: off, gently (every few minutes, never pushy), or relentlessly (more often and more pointed the longer you stay, quoting your own blade count and minutes back at you).
 
-## Night
-
-Night brings a moon, fireflies and the real sky: the brightest stars of fifteen or so constellations at their actual positions, as they stand right now over the Sonoma County hills where the Windows XP wallpaper was photographed (38.25°N, 122.41°W), turning at the real rate from your clock. Lie on your back and the constellation figures fade in. The 94 named stars use J2000 positions and naked-eye magnitudes, checked against the Yale Bright Star Catalogue (all within 0.01°); the faint stars between them are random filler.
-
 ## Install
 
 Needs Node 22 and Yarn 4 (`corepack enable` provides it).
@@ -51,9 +47,9 @@ Then open http://localhost:5391 (`PORT=8080 yarn start` for another port). The p
 | Shift | sneak (on foot), sink (flying) |
 | double-tap Space | fly, as in Minecraft's creative mode: Space rises, Shift sinks, touching the ground lands, double-tap again to drop |
 | hold click | run your hand through the grass where you look, from any height |
-| E | lie down; lie still to sweep a grass angel, A/D to roll over and over, W/S to shuffle along; E again stands you up |
+| E | lie down; lie still to sweep a grass angel, A/D to roll over and over, W/S to shuffle along; at night, lying back brings out the constellation figures; E again stands you up |
 | Esc | let go of the mouse to do something else; the meadow and your reminder keep going, and a click steps you back in |
-| Tab | open the menu: cosy or colorify, the light (clear day, golden hour or night), how long traces last, and reminders |
+| Tab | open the menu: cosy or colorify, the light (clear day, golden hour, or night with a moon, stars and fireflies), how long traces last, and reminders |
 
 ## System
 
@@ -72,12 +68,12 @@ Then open http://localhost:5391 (`PORT=8080 yarn start` for another port). The p
 
 Everything here is written from scratch; nothing from these is copied or bundled.
 
-- **Look:** [*Bliss*](https://en.wikipedia.org/wiki/Bliss_(image)), the Windows XP wallpaper, photographed by Charles O'Rear in Sonoma County, California (Microsoft owns the image). The meadow, light and clouds are rebuilt to evoke it; the photo itself is not used. Its coordinates there, 38°15′N 122°25′W, place the night sky.
+- **Look:** [*Bliss*](https://en.wikipedia.org/wiki/Bliss_(image)), the Windows XP wallpaper, photographed by Charles O'Rear in Sonoma County, California (Microsoft owns the image). The meadow, light and clouds are rebuilt to evoke it; the photo itself is not used. Its coordinates there, 38°15′N 122°25′W, place the night sky: the stars shown are the ones over that hill right now.
 - **Idea:** [Touch Some Grass](https://touchsomegrass-ivory.vercel.app/), a 2D meadow toy where you sweep a hand through golden grass.
 - **Grass:** [Fluffy Grass](https://fluffygrass.vercel.app/) by thebenezer ([source](https://github.com/thebenezer/FluffyGrass)), for the look of instanced three.js grass lit with soft, sky-bent normals.
 - **Controls:** Minecraft's creative-mode movement: double-tap Space to fly, Space and Shift to rise and sink, double-tap W to sprint, Shift to sneak. See the Minecraft Wiki on [controls](https://minecraft.wiki/w/Controls) and [flying](https://minecraft.wiki/w/Flying).
-- **Stars:** the [Yale Bright Star Catalogue](https://en.wikipedia.org/wiki/Bright_Star_Catalogue), 5th edition (Hoffleit & Warren, 1991; CDS catalog V/50), read from [this JSON copy](https://github.com/brettonw/YaleBrightStarCatalog), to check every named star's position and brightness. The constellation figures are the familiar Western stick figures, drawn by hand.
-- **Sidereal time:** the U.S. Naval Observatory's formula for [Greenwich mean sidereal time](https://aa.usno.navy.mil/faq/GAST), shifted to Sonoma's longitude.
+- **Stars:** the [Yale Bright Star Catalogue](https://en.wikipedia.org/wiki/Bright_Star_Catalogue), 5th edition (Hoffleit & Warren, 1991; CDS catalog V/50), read from [this JSON copy](https://github.com/brettonw/YaleBrightStarCatalog). The 94 named stars, from fifteen or so constellations, use J2000 positions and naked-eye magnitudes checked against it: all within 0.01°. The faint stars between them are random filler, and the constellation figures are the familiar Western stick figures, drawn by hand.
+- **Sidereal time:** the U.S. Naval Observatory's formula for [Greenwich mean sidereal time](https://aa.usno.navy.mil/faq/GAST), shifted to Sonoma's longitude, so the sky turns at its real rate from your clock.
 
 ## License
 
