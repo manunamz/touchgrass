@@ -78,3 +78,7 @@ Everything here is written from scratch; nothing from these is copied or bundled
 - **Controls:** Minecraft's creative-mode movement: double-tap Space to fly, Space and Shift to rise and sink, double-tap W to sprint, Shift to sneak. See the Minecraft Wiki on [controls](https://minecraft.wiki/w/Controls) and [flying](https://minecraft.wiki/w/Flying).
 - **Stars:** the [Yale Bright Star Catalogue](https://en.wikipedia.org/wiki/Bright_Star_Catalogue), 5th edition (Hoffleit & Warren, 1991; CDS catalog V/50), read from [this JSON copy](https://github.com/brettonw/YaleBrightStarCatalog), to check every named star's position and brightness. The constellation figures are the familiar Western stick figures, drawn by hand.
 - **Sidereal time:** the U.S. Naval Observatory's formula for [Greenwich mean sidereal time](https://aa.usno.navy.mil/faq/GAST), shifted to Sonoma's longitude.
+
+## License
+
+[MIT](LICENSE)

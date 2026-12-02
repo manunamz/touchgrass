@@ -2,6 +2,7 @@
   "name": "touch-grass",
   "version": "0.0.0",
   "private": true,
+  "license": "MIT",
   "description": "A first-person meadow where every step and touch leaves a trace in fluffy grass that slowly stands back up.",
   "author": {
     "name": "manunamz",

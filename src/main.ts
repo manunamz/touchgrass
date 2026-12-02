@@ -205,7 +205,7 @@ let timerMinutes = 0;
 const showTimer = (minutes: number): void => {
   timerMinutes = minutes;
   const left = nudges.left;
-  el<HTMLSpanElement>('timer-every').textContent = !minutes ? 'off'
+  el<HTMLSpanElement>('timer-every').textContent = !minutes ? 'no reminders'
     : left === null ? `every ${minutes} min` : `every ${minutes} min · next in ${left}`;
 };
 const savedTimer = Number(recall(TIMER_KEY)) || 0;
