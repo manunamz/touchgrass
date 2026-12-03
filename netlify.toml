@@ -1,0 +1,15 @@
+# Static site: rollup builds the whole game into one self-contained dist/index.html.
+# three.js loads from its cdn at runtime. No functions, no environment variables.
+
+[build]
+  command = "yarn build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
