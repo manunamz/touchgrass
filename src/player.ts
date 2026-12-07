@@ -7,6 +7,8 @@ import { Stamp } from './world/trail';
 // path; holding the mouse brushes the grass where you look. Lie down and you can roll over and
 // over through the grass, or lie still and sweep arms and legs into an angel. Double-tap Space to
 // fly up and see your traces from above; the brush still reaches the ground from up there.
+// In snow your feet leave prints instead of a pressed swath, lying down leaves the shape of you,
+// the angel waits for you to ask for it (F, or a click), and F on your feet packs a snowball.
 
 /** How you are moving through the meadow. */
 export type Mode = 'walk' | 'fly' | 'lying';
@@ -21,6 +23,11 @@ const CEILING = 160;
 const BOUND = 118;
 const GRAVITY = 14;
 const ANGEL_SECONDS = 9;
+// a snow angel is two full sweeps of the arms
+const SNOW_ANGEL_SECONDS = (2 * 2 * Math.PI) / 2.2;
+// snow prints: one every stride, each foot this far off your middle
+const STRIDE = 0.7;
+const FOOT_OFF = 0.17;
 // rolling: sideways speed in m/s, and the body's radius, which turns that distance into turning
 const ROLL_SPEED = 1.3;
 const BODY_RADIUS = 0.26;
@@ -41,8 +48,14 @@ export class Player {
   rolling = false;
   /** A thumb stick's push, from -1 to 1: x to the right, y forward. */
   readonly stick: THREE.Vector2 = new THREE.Vector2();
+  /** Whether the meadow is under snow. */
+  snow = false;
+  /** In snow, whether a snow angel is being swept right now. */
+  angeling = false;
   /** Called with the middle of the body when an angel is finished. */
   onAngel: ((at: THREE.Vector2) => void) | null = null;
+  /** Called with a spot just ahead of you to pack a snowball there. */
+  onSnowball: ((at: THREE.Vector2) => void) | null = null;
   readonly camera: THREE.PerspectiveCamera;
   private keys: Set<string> = new Set();
   private taps: Map<string, number> = new Map();
@@ -57,6 +70,7 @@ export class Player {
   private drift: THREE.Vector2 = new THREE.Vector2();
   private lastStep: THREE.Vector2 = new THREE.Vector2();
   private lastBrush: THREE.Vector3 | null = null;
+  private leftFoot = false;
   private angelTime = 0;
   private lying = 0;
   // how far over you have rolled, in radians about the line from head to feet
@@ -67,6 +81,16 @@ export class Player {
     this.camera = camera;
     this.camera.rotation.order = 'YXZ';
     this.touch = touch;
+  }
+
+  /** Where you stand, or where your feet are when lying. */
+  get feet(): THREE.Vector2 {
+    return new THREE.Vector2(this.x, this.z);
+  }
+
+  /** In snow, whether lying here could make an angel now. */
+  get canAngel(): boolean {
+    return this.snow && this.mode === 'lying' && this.lying > 0.85 && !this.rolling && !this.angeling;
   }
 
   private get grounded(): boolean {
@@ -89,12 +113,13 @@ export class Player {
       // a third press starts a new double-tap rather than finishing another
       this.taps.set(code, doubled ? -Infinity : now);
       if (code === 'KeyE') this.setMode(this.mode === 'lying' ? 'walk' : 'lying');
+      else if (code === 'KeyF') this.make();
       else if (code === 'KeyW' && doubled) this.sprinting = true;
       else if (code === 'Space' && doubled && this.mode !== 'lying') {
         this.setMode(this.mode === 'fly' ? 'walk' : 'fly');
       } else if (code === 'Space' && this.mode === 'walk' && this.grounded) this.climb = 4.6;
     }
-    return ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyE', 'Space',
+    return ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyE', 'KeyF', 'Space',
             'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(code);
   }
 
@@ -112,10 +137,23 @@ export class Player {
     this.sprinting = false;
   }
 
+  /** In snow: lying down, starts a snow angel; on your feet, packs a snowball just ahead. */
+  make(): void {
+    if (!this.snow) return;
+    if (this.canAngel) {
+      this.angeling = true;
+      this.angelTime = 0;
+    } else if (this.mode === 'walk' && this.grounded) {
+      const ahead = new THREE.Vector2(-Math.sin(this.yaw), -Math.cos(this.yaw));
+      this.onSnowball?.(this.feet.addScaledVector(ahead, 0.9));
+    }
+  }
+
   private setMode(mode: Mode): void {
     if (mode === 'lying' && !this.grounded) return;
     this.mode = mode;
     this.angelTime = 0;
+    this.angeling = false;
     this.lastBrush = null;
     // taking off or letting go starts from a standstill, as in Minecraft
     this.climb = 0;
@@ -217,12 +255,33 @@ export class Player {
       this.lastStep.copy(here);
       return;
     }
+    if (this.snow) {
+      this.print(here, walked);
+      return;
+    }
     if (walked < 0.15) return;
     const dir = here.clone().sub(this.lastStep).normalize();
     const radius = 0.42;
     this.touch(
       { ax: this.lastStep.x, az: this.lastStep.y, bx: here.x, bz: here.y, radius, strength: 0.95, dx: dir.x, dz: dir.y, wear: STEP_WEAR },
       walked * radius * 2,
+      new THREE.Vector3(here.x, heightAt(here.x, here.y), here.y),
+    );
+    this.lastStep.copy(here);
+  }
+
+  // one footprint a stride, left and right in turn, each a short oval pressed along the way you walk
+  private print(here: THREE.Vector2, walked: number): void {
+    if (walked < STRIDE) return;
+    const dir = here.clone().sub(this.lastStep).normalize();
+    const side = new THREE.Vector2(-dir.y, dir.x).multiplyScalar(this.leftFoot ? FOOT_OFF : -FOOT_OFF);
+    this.leftFoot = !this.leftFoot;
+    const heel = here.clone().add(side).addScaledVector(dir, -0.1);
+    const toe = here.clone().add(side).addScaledVector(dir, 0.1);
+    this.touch(
+      // wear by the stride rather than the print, so paths still pack down in about five passes
+      { ax: heel.x, az: heel.y, bx: toe.x, bz: toe.y, radius: 0.16, strength: 0.95, dx: dir.x, dz: dir.y, wear: STEP_WEAR * walked / 0.2 },
+      walked * 0.84,
       new THREE.Vector3(here.x, heightAt(here.x, here.y), here.y),
     );
     this.lastStep.copy(here);
@@ -263,6 +322,7 @@ export class Player {
     if (this.rolling) {
       // rolling flattens a swath as long as you are, pushed the way you roll; stopping starts a new angel
       this.angelTime = 0;
+      this.angeling = false;
       const head = along(1.6);
       const feet = along(0);
       const dir = moved.clone().normalize();
@@ -270,14 +330,20 @@ export class Player {
       this.touch(stamp, moved.length() * 1.7, ground);
       return;
     }
-    const before = this.angelTime;
-    this.angelTime += dt;
-    if (this.angelTime > ANGEL_SECONDS) {
-      if (before <= ANGEL_SECONDS) this.onAngel?.(along(0.8));
-      return;
+    // in grass lying still sweeps an angel by itself; in snow you lie in your own shape until you ask
+    const sweeping = !this.snow || this.angeling;
+    const seconds = this.snow ? SNOW_ANGEL_SECONDS : ANGEL_SECONDS;
+    if (sweeping) {
+      const before = this.angelTime;
+      this.angelTime += dt;
+      if (this.angelTime > seconds) {
+        if (before <= seconds) this.onAngel?.(along(0.8));
+        this.angeling = false;
+        if (!this.snow) return;
+      }
     }
     // arms sweep from the hips up past the head and back; legs open and close with them
-    const sweep = 0.5 - 0.5 * Math.cos(this.angelTime * 2.2);
+    const sweep = this.angeling || !this.snow ? 0.5 - 0.5 * Math.cos(this.angelTime * 2.2) : 0;
     const arm = THREE.MathUtils.lerp(0.3, 2.7, sweep);
     const leg = THREE.MathUtils.lerp(0.05, 0.42, sweep);
     const reach = (at: THREE.Vector2, angle: number, side: number, length: number): THREE.Vector2 =>
@@ -295,7 +361,7 @@ export class Player {
     ];
     // an angel covers about three square meters, counted out over the sweeping
     limbs.forEach(([a, b, radius], i) => {
-      this.touch({ ax: a.x, az: a.y, bx: b.x, bz: b.y, radius, strength: 1, dx: 0, dz: 0, wear: 0 }, i === 0 ? dt * 0.35 : 0, ground);
+      this.touch({ ax: a.x, az: a.y, bx: b.x, bz: b.y, radius, strength: 1, dx: 0, dz: 0, wear: 0 }, i === 0 && sweeping ? dt * 0.35 : 0, ground);
     });
   }
 }

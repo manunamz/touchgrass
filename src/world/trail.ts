@@ -6,7 +6,6 @@ import * as THREE from 'three';
 // Alpha is wear: every footstep adds to it and it regrows far slower than the pressing, so a spot
 // trodden often enough wears down into a real path.
 
-const SIZE = 1024;
 const BATCH = 24;
 
 /**
@@ -76,15 +75,18 @@ void main() {
 /** The pressed-grass map and the touches waiting to be drawn into it. */
 export class Trail {
   readonly world: number;
+  readonly size: number;
   private targets: [THREE.WebGLRenderTarget, THREE.WebGLRenderTarget];
   private material: THREE.ShaderMaterial;
   private scene: THREE.Scene = new THREE.Scene();
   private camera: THREE.OrthographicCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   private queue: Stamp[] = [];
 
-  constructor(renderer: THREE.WebGLRenderer, world: number) {
+  /** `size` is texels along each side; finer holds a footprint's shape. */
+  constructor(renderer: THREE.WebGLRenderer, world: number, size: number) {
     this.world = world;
-    const make = (): THREE.WebGLRenderTarget => new THREE.WebGLRenderTarget(SIZE, SIZE, {
+    this.size = size;
+    const make = (): THREE.WebGLRenderTarget => new THREE.WebGLRenderTarget(size, size, {
       type: THREE.HalfFloatType,
       format: THREE.RGBAFormat,
       minFilter: THREE.LinearFilter,

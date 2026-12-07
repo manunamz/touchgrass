@@ -11,6 +11,8 @@ import { makeGround } from './world/ground';
 import { applyPalette, makeShared, PALETTES } from './world/light';
 import { Pollen } from './world/pollen';
 import { makeSky } from './world/sky';
+import { Snowballs } from './world/snowballs';
+import { Snowfall } from './world/snowfall';
 import { Stars } from './world/stars';
 import { heightAt } from './world/terrain';
 import { Trail } from './world/trail';
@@ -19,6 +21,7 @@ const BLADES_PER_M2 = 90;
 const FADE_KEY = 'touch-grass:fade';
 const LIGHT_KEY = 'touch-grass:light';
 const GAME_KEY = 'touch-grass:game';
+const GROUND_KEY = 'touch-grass:ground';
 const NAG_KEY = 'touch-grass:nag';
 const TIMER_KEY = 'touch-grass:timer';
 const VALLEY_KEY = 'touch-grass:valley';
@@ -32,6 +35,9 @@ const MEASURE_SECONDS = 2;
 const SAVE_SECONDS = 15;
 const COSY_INTRO = 'A rolling meadow. Every step and every touch leaves a trace in the grass, like an angel in snow, '
                  + 'and the grass slowly stands back up behind you. Walk the same way enough times and you\'ll wear a real path.';
+const SNOW_INTRO = 'A snowy meadow. Every step leaves a footprint and lying down leaves the shape of you, '
+                 + 'and the falling snow slowly fills them back in. Make a snow angel, pack a snowball and push it, '
+                 + 'or send it down a hill and watch it grow.';
 const COLORIFY_INTRO = 'The valley has gone gray under a heavy sky. Touch it back to life: every step, every touch, '
                      + 'every roll and grass angel brings the color back, and it spreads. Bring back the whole valley '
                      + 'and the clouds will part.';
@@ -56,23 +62,30 @@ titleCamera.rotation.set(TITLE.pitch, TITLE.yaw, 0, 'YXZ');
 titleCamera.position.set(TITLE.x, heightAt(TITLE.x, TITLE.z) + TITLE.lift, TITLE.z);
 let titled = true;
 const shared = makeShared();
-const trail = new Trail(renderer, shared.uWorld.value as number);
+// a phone gets a coarser trail map, and half the blades below
+const coarse = window.matchMedia('(pointer: coarse)').matches;
+const trail = new Trail(renderer, shared.uWorld.value as number, coarse ? 1024 : 2048);
 const bloom = new Bloom(renderer, shared.uWorld.value as number);
 
-// a phone gets half the blades, and thumbs in place of the keys and mouse
-const coarse = window.matchMedia('(pointer: coarse)').matches;
 const light = coarse ? 0.7 : 1;
 const sky = makeSky(shared);
 scene.add(sky);
 scene.add(makeGround(900, shared));
-scene.add(makeGrass({
-  size: 38, across: Math.round(340 * light), segments: 5, height: 0.42, width: 0.11,
-  inner: 0, outer: 18, fade: 5, seed: 7,
-}, shared));
-scene.add(makeGrass({
-  size: 170, across: Math.round(380 * light), segments: 3, height: 0.5, width: 0.26,
-  inner: 16, outer: 84, fade: 5, seed: 11,
-}, shared));
+const grass = [
+  makeGrass({
+    size: 38, across: Math.round(340 * light), segments: 5, height: 0.42, width: 0.11,
+    inner: 0, outer: 18, fade: 5, seed: 7,
+  }, shared),
+  makeGrass({
+    size: 170, across: Math.round(380 * light), segments: 3, height: 0.5, width: 0.26,
+    inner: 16, outer: 84, fade: 5, seed: 11,
+  }, shared),
+];
+grass.forEach((layer) => scene.add(layer));
+const snowfall = new Snowfall(shared, Math.round(6000 * light));
+scene.add(snowfall.points);
+const snowballs = new Snowballs(shared, (stamp) => trail.add(stamp));
+scene.add(snowballs.group);
 const pollen = new Pollen();
 scene.add(pollen.points);
 const stars = new Stars(shared);
@@ -89,13 +102,14 @@ const leaveTitle = (): void => {
 let blades = 0;
 let seconds = 0;
 let colorify = false;
+let snow = false;
 let progress = 0;
 let unsaved = false;
 const player = new Player(camera, (stamp, area, at) => {
   trail.add(stamp);
   blades += area * BLADES_PER_M2;
   // pollen is for daylight; at night it would glow like stars
-  if (area > 0 && shared.uNight.value === 0 && Math.random() < 0.5) {
+  if (area > 0 && shared.uNight.value === 0 && !snow && Math.random() < 0.5) {
     pollen.puff(at, Math.ceil(Math.min(area * 6, 4)), stamp.radius * 2);
   }
   // color comes back a little wider than you pressed, and only from the ground: touch, not paint
@@ -110,6 +124,8 @@ player.onAngel = (at) => {
   bloom.add({ ax: at.x, az: at.y, bx: at.x, bz: at.y, radius: 6, strength: 1, dx: 0, dz: 0, wear: 0 });
   unsaved = true;
 };
+
+player.onSnowball = (at) => snowballs.make(at);
 
 // the card's choices: how long traces last, as a half-life in seconds, and the time of day
 const remember = (key: string, value: string): void => {
@@ -234,7 +250,7 @@ let started = false;
 const showCard = (): void => {
   const paused = colorify ? 'The menu. The meadow carries on behind it, and the color you brought back stays.'
                           : 'The menu. The meadow carries on behind it, and so does your reminder.';
-  el<HTMLParagraphElement>('lede').textContent = started ? paused : colorify ? COLORIFY_INTRO : COSY_INTRO;
+  el<HTMLParagraphElement>('lede').textContent = started ? paused : colorify ? COLORIFY_INTRO : snow ? SNOW_INTRO : COSY_INTRO;
   const words = el<HTMLParagraphElement>('progress');
   words.hidden = !colorify;
   words.textContent = valleyWords(progress);
@@ -244,6 +260,18 @@ const savedGame = recall(GAME_KEY);
 choices('game', savedGame === 'colorify' ? 'colorify' : 'cosy', (v) => {
   colorify = v === 'colorify';
   shared.uColorify.value = colorify ? 1 : 0;
+  showCard();
+});
+const savedGround = recall(GROUND_KEY);
+choices('ground', savedGround === 'snow' ? 'snow' : 'grass', (v) => {
+  snow = v === 'snow';
+  shared.uSnow.value = snow ? 1 : 0;
+  grass.forEach((layer) => { layer.visible = !snow; });
+  snowballs.group.visible = snow;
+  player.snow = snow;
+  document.body.classList.toggle('snowy', snow);
+  document.querySelectorAll<HTMLElement>('[data-snowy]').forEach((e) => { e.hidden = !snow; });
+  el<HTMLElement>('touched').textContent = snow ? 'flakes pressed' : 'blades touched';
   showCard();
 });
 shared.uOvercast.value = overcastFor(progress);
@@ -344,7 +372,10 @@ canvas.addEventListener('mousedown', (e) => {
     return;
   }
   held = true;
-  if (stage === 'meadow' && e.button === 0) player.brushing = true;
+  if (stage !== 'meadow' || e.button !== 0) return;
+  // lying in snow, a click is the button for an angel
+  if (player.canAngel) player.make();
+  else player.brushing = true;
 });
 document.addEventListener('mouseup', (e) => {
   held = false;
@@ -379,6 +410,7 @@ const resize = (): void => {
   });
   pollen.resize(h * renderer.getPixelRatio());
   fireflies.resize(h * renderer.getPixelRatio());
+  snowfall.resize(h * renderer.getPixelRatio());
   stars.resize(renderer.getPixelRatio());
 };
 window.addEventListener('resize', resize);
@@ -389,12 +421,15 @@ const timeOut = el<HTMLSpanElement>('time');
 const modeOut = el<HTMLSpanElement>('mode');
 const lieOut = el<HTMLButtonElement>('lie');
 const jumpOut = el<HTMLButtonElement>('jump');
+const promptOut = el<HTMLDivElement>('prompt');
 const showHud = (): void => {
   bladesOut.textContent = Math.round(blades).toLocaleString();
   const m = Math.floor(seconds / 60);
   timeOut.textContent = `${m}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
-  const gait = player.rolling ? 'rolling' : player.sprinting ? 'sprinting' : '';
-  modeOut.textContent = gait ? `${MODE_NAMES[player.mode]}, ${gait}` : MODE_NAMES[player.mode];
+  const gait = player.angeling ? 'making a snow angel' : player.rolling ? 'rolling' : player.sprinting ? 'sprinting' : '';
+  promptOut.hidden = !player.canAngel;
+  const where = snow && player.mode === 'lying' ? 'lying in the snow' : MODE_NAMES[player.mode];
+  modeOut.textContent = gait ? `${where}, ${gait}` : where;
   crosshair.classList.toggle('touching', player.brushing);
   if (touchy) {
     lieOut.textContent = player.mode === 'lying' ? 'stand' : 'lie';
@@ -409,6 +444,7 @@ const showHud = (): void => {
 const clock = new THREE.Clock();
 let sinceMeasure = 0;
 let sinceSave = 0;
+const lastFeet = player.feet;
 const frame = (): void => {
   const dt = Math.min(clock.getDelta(), 0.05);
   shared.uTime.value += dt;
@@ -417,6 +453,11 @@ const frame = (): void => {
     seconds += dt;
     player.update(dt);
   }
+  // snowballs roll on behind the menu too, but only you on the ground can push them
+  const feet = player.feet;
+  const pushing = stage !== 'menu' && !titled && player.mode !== 'fly';
+  snowballs.update(dt, pushing ? feet : null, feet.clone().sub(lastFeet));
+  lastFeet.copy(feet);
   trail.update(renderer, dt, fade, fade * WEAR_SLOWER);
   shared.uTrail.value = trail.texture;
   bloom.update(renderer, dt);
@@ -430,14 +471,17 @@ const frame = (): void => {
     saveValley();
   }
   // the overcast lifts slowly toward how much of the valley is green
-  shared.uOvercast.value += (overcastFor(progress) - (shared.uOvercast.value as number)) * (1 - Math.exp(-dt * 0.5));
+  // snow falls by day, under a soft white sky; the night is clear and still
+  const night = shared.uNight.value === 1;
+  const overcast = Math.max(overcastFor(progress), snow && !night ? 0.2 : 0);
+  snowfall.update(dt, shared.uTime.value as number, snow && !night);
+  shared.uOvercast.value += (overcast - (shared.uOvercast.value as number)) * (1 - Math.exp(-dt * 0.5));
   const view = titled ? titleCamera : camera;
   (shared.uCam.value as THREE.Vector3).copy(view.position);
   sky.position.copy(view.position);
   pollen.update(dt, shared.uTime.value as number, shared.uWind.value as THREE.Vector2);
-  const night = shared.uNight.value === 1;
   stars.update(dt, view.position, !titled && player.mode === 'lying' && !player.rolling);
-  fireflies.update(dt, shared.uTime.value as number, view.position, night);
+  fireflies.update(dt, shared.uTime.value as number, view.position, night && !snow);
   renderer.render(scene, view);
   nudges.update();
   showHud();

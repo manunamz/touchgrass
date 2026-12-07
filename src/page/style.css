@@ -30,6 +30,9 @@
   --accent-ink: #1d1a12;
 }
 
+/* white snow needs a darker shadow under the light hud text */
+body.snowy { --hud-shadow: 0 1px 3px rgba(25, 35, 60, 0.75), 0 0 14px rgba(25, 35, 60, 0.45); }
+
 * { box-sizing: border-box; }
 
 html, body {
@@ -124,6 +127,24 @@ html, body {
 }
 
 .keys b { font-weight: 600; }
+
+/* a context button hint, just under the crosshair: what F (or a click) does here */
+.prompt {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 48px);
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  font-size: 14px;
+  border-radius: 999px;
+  background: rgba(20, 16, 8, 0.32);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  white-space: nowrap;
+}
+
+.prompt b { font-weight: 600; }
+.prompt[hidden] { display: none; }
 
 .veil {
   position: fixed;
