@@ -19,13 +19,14 @@
 <div class="hud" id="hud" hidden>
   <div class="corner left"><span class="title">touch grass</span><span class="mode" id="mode">on foot</span></div>
   <div class="corner right">
-    <div class="stat"><span id="blades">0</span><small>blades touched</small></div>
+    <div class="stat"><span id="blades">0</span><small id="touched">blades touched</small></div>
     <div class="stat"><span id="time">0:00</span><small>in the meadow</small></div>
     <div class="stat" hidden><span id="timer-left">0:00</span><small>until real grass</small></div>
   </div>
   <div class="nag" id="nag" role="status" aria-live="polite"></div>
   <div class="away" id="away" hidden><b>Mouse let go.</b> The meadow keeps going, and so does your reminder.<br><b>Click</b> to step back in · <b>Tab</b> for the menu</div>
-  <div class="keys" id="keys"><b>WASD</b> walk · <b>W W</b> sprint · <b>hold click</b> touch · <b>E</b> lie down, then <b>A D</b> roll · <b>Space Space</b> fly · <b>Esc</b> let go of the mouse · <b>Tab</b> menu</div>
+  <div class="prompt" id="prompt" hidden><b>F</b> or <b>click</b> to make a snow angel</div>
+  <div class="keys" id="keys"><b>WASD</b> walk · <b>W W</b> sprint · <b>hold click</b> touch · <b>E</b> lie down, then <b>A D</b> roll · <span data-snowy hidden><b>F</b> snowball · </span><b>Space Space</b> fly · <b>Esc</b> let go of the mouse · <b>Tab</b> menu</div>
 </div>
 
 <div class="veil opening" id="veil">
@@ -37,6 +38,7 @@
       <li><b>WASD</b> walk, double-tap <b>W</b> to sprint, <b>Shift</b> sneak, <b>Space</b> jump</li>
       <li><b>Hold click</b> run your hand through the grass</li>
       <li><b>E</b> lie down: lie still to make a grass angel, or <b>A</b>/<b>D</b> to roll down the hill (<b>E</b> again to stand)</li>
+      <li data-snowy hidden>In snow, <b>F</b> packs a snowball: walk into it to push it along, or send it down a hill, and it grows as it rolls. Lying down, <b>F</b> or a click makes a snow angel</li>
       <li><b>Esc</b> lets go of the mouse so you can do other things; the meadow and your reminder keep going. <b>Tab</b> opens this menu</li>
       <li>Double-tap <b>Space</b> to fly, like Minecraft: <b>Space</b> up, <b>Shift</b> down, double-tap again to drop. Fly high and look down to see your path</li>
     </ul>
@@ -44,6 +46,11 @@
       <span class="label">Play</span>
       <button type="button" class="seg" data-game="cosy">cosy</button>
       <button type="button" class="seg" data-game="colorify">colorify</button>
+    </div>
+    <div class="row" role="group" aria-label="Ground">
+      <span class="label">Ground</span>
+      <button type="button" class="seg" data-ground="grass">grass</button>
+      <button type="button" class="seg" data-ground="snow">snow</button>
     </div>
     <div class="row" role="group" aria-label="Time of day">
       <span class="label">Light</span>

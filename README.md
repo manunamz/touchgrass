@@ -13,6 +13,10 @@ The title screen is the meadow itself, framed from a still camera on a broad gre
 - **cosy**: the meadow as it is. Nothing to do but be there.
 - **colorify**: the valley has gone gray under a heavy overcast. Touching it from the ground brings the color back: steps, your hand, rolling, and above all grass angels, which bloom a wide circle. Color bleeds a few meters outward from wherever you have been. As the valley comes back the clouds thin and part, and when it is all green the sky is clear. Progress is saved in the browser, and the card says in words how far along you are. Touching from the air does not count.
 
+## Snow
+
+**Ground** on the card switches the meadow to snow. Each step leaves a footprint, left and right in turn, and walking the same way enough times packs a grey path. Lie down and you leave the shape of yourself; press **F** or click while lying there to sweep a snow angel. On your feet, **F** packs a snowball just ahead of you. Walk into it to push it along, or set it on a slope and it rolls off downhill by itself. Every meter it rolls it picks up snow, so a ball grows as it goes and presses a track behind it. Snow falls through the day, in long, slow spells, under a soft white sky; the night is clear and still.
+
 ## Go touch real grass
 
 The meadow would rather you left. On the card:
@@ -47,9 +51,10 @@ Then open http://localhost:5391 (`PORT=8080 yarn start` for another port). The p
 | Shift | sneak (on foot), sink (flying) |
 | double-tap Space | fly, as in Minecraft's creative mode: Space rises, Shift sinks, touching the ground lands, double-tap again to drop |
 | hold click | run your hand through the grass where you look, from any height |
+| F | in snow: on foot, pack a snowball; lying down, make a snow angel (a click does it too) |
 | E | lie down; lie still to sweep a grass angel, A/D to roll over and over, W/S to shuffle along; at night, lying back brings out the constellation figures; E again stands you up |
 | Esc | let go of the mouse to do something else; the meadow and your reminder keep going, and a click steps you back in |
-| Tab | open the menu: cosy or colorify, the light (clear day, golden hour, or night with a moon, stars and fireflies), how long traces last, and reminders |
+| Tab | open the menu: cosy or colorify, grass or snow, the light (clear day, golden hour, or night with a moon, stars and fireflies), how long traces last, and reminders |
 
 ## System
 
@@ -59,9 +64,12 @@ Then open http://localhost:5391 (`PORT=8080 yarn start` for another port). The p
 - `src/world/terrain.ts`: the ground height as one formula, shared by the page and the shaders.
 - `src/world/light.ts`: the two palettes (clear day, golden hour) and the light, fog and trail glsl the materials share.
 - `src/world/stars.ts`: the night sky, constellations and the sidereal clock for Sonoma.
-- `src/world/ground.ts`, `sky.ts`, `pollen.ts`, `fireflies.ts`: the rest of the scene.
+- `src/world/ground.ts`: the ground under the grass, and in snow the snow itself, where the trail map's pressing is shaded as depth.
+- `src/world/snowballs.ts`: snowballs that roll downhill and grow with the distance they roll.
+- `src/world/snowfall.ts`: falling snow in a box that follows the camera.
+- `src/world/sky.ts`, `pollen.ts`, `fireflies.ts`: the rest of the scene.
 - `src/nudge.ts`, `src/dial.ts`: the reminder timer, its chime and dial, and the nag lines.
-- `src/player.ts`: walking, Minecraft-style flying, the hand brush, rolling and the angel.
+- `src/player.ts`: walking, Minecraft-style flying, the hand brush, rolling, the angel, and in snow the footprints and packing a snowball.
 - `src/page/`: the html template and stylesheet the build fills in.
 
 ## References

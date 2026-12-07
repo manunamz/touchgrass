@@ -64,6 +64,7 @@ export const makeShared = (): Shared => ({
   uColorify: { value: 0 },
   uOvercast: { value: 0 },
   uNight: { value: 0 },
+  uSnow: { value: 0 },
 });
 
 /** Sets the shared uniforms to a time of day. */
