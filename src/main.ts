@@ -86,6 +86,10 @@ const snowfall = new Snowfall(shared, Math.round(6000 * light));
 scene.add(snowfall.points);
 const snowballs = new Snowballs(shared, (stamp) => trail.add(stamp));
 scene.add(snowballs.group);
+const powder = new Pollen(0xf4f8ff, false);
+scene.add(powder.points);
+snowballs.onSnowman = (at, radius) => powder.puff(at, 24, radius * 2.5);
+snowballs.onBurst = (at, radius) => powder.puff(at, Math.round(8 + radius * 30), radius * 4 + 0.2);
 const pollen = new Pollen();
 scene.add(pollen.points);
 const stars = new Stars(shared);
@@ -125,7 +129,11 @@ player.onAngel = (at) => {
   unsaved = true;
 };
 
-player.onSnowball = (at) => snowballs.make(at);
+const look = new THREE.Vector3();
+player.onUse = () => snowballs.use(camera.position, camera.getWorldDirection(look));
+player.keepOut = (at, foot, height) => {
+  if (snow) snowballs.keepOut(at, foot, height);
+};
 
 // the card's choices: how long traces last, as a half-life in seconds, and the time of day
 const remember = (key: string, value: string): void => {
@@ -363,6 +371,10 @@ const thumbs = new Thumbs(player, {
 });
 el<HTMLButtonElement>('menu').addEventListener('click', () => setStage('menu'));
 let held = false;
+// a throw being wound up: which button, and since when
+let winding: { button: number; since: number } | null = null;
+const WIND_MS = 700;
+const windUp = (): number => (winding ? Math.min((performance.now() - winding.since) / WIND_MS, 1) : 0);
 document.addEventListener('mousemove', (e) => {
   if (stage === 'meadow' && (locked || held)) player.look(e.movementX, e.movementY);
 });
@@ -372,7 +384,13 @@ canvas.addEventListener('mousedown', (e) => {
     return;
   }
   held = true;
-  if (stage !== 'meadow' || e.button !== 0) return;
+  if (stage !== 'meadow') return;
+  // in snow, right-click winds up a throw, and so does a click while you carry a ball
+  if (snow && player.mode !== 'lying' && (e.button === 2 || (e.button === 0 && snowballs.holding))) {
+    winding = { button: e.button, since: performance.now() };
+    return;
+  }
+  if (e.button !== 0) return;
   // lying in snow, a click is the button for an angel
   if (player.canAngel) player.make();
   else player.brushing = true;
@@ -380,7 +398,12 @@ canvas.addEventListener('mousedown', (e) => {
 document.addEventListener('mouseup', (e) => {
   held = false;
   if (e.button === 0) player.brushing = false;
+  if (winding && e.button === winding.button) {
+    snowballs.throw(camera.position, camera.getWorldDirection(look), windUp());
+    winding = null;
+  }
 });
+canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 document.addEventListener('keydown', (e) => {
   if (e.code === 'Tab' && stage !== 'menu') {
     e.preventDefault();
@@ -411,6 +434,7 @@ const resize = (): void => {
   pollen.resize(h * renderer.getPixelRatio());
   fireflies.resize(h * renderer.getPixelRatio());
   snowfall.resize(h * renderer.getPixelRatio());
+  powder.resize(h * renderer.getPixelRatio());
   stars.resize(renderer.getPixelRatio());
 };
 window.addEventListener('resize', resize);
@@ -422,12 +446,28 @@ const modeOut = el<HTMLSpanElement>('mode');
 const lieOut = el<HTMLButtonElement>('lie');
 const jumpOut = el<HTMLButtonElement>('jump');
 const promptOut = el<HTMLDivElement>('prompt');
+// the hint under the crosshair, for what F (or a click) does right here
+const PROMPTS = {
+  angel: '<b>F</b> or <b>click</b> to make a snow angel',
+  'pick up': '<b>F</b> to pick it up',
+  'set down': '<b>F</b> to set it down · <b>click</b> to throw it',
+};
+let prompted = '';
+const showPrompt = (): void => {
+  const what = !snow || stage !== 'meadow' ? null
+    : player.canAngel ? 'angel'
+    : player.mode !== 'lying' ? snowballs.hint(camera.position, camera.getWorldDirection(look)) : null;
+  promptOut.hidden = !what;
+  if (what && what !== prompted) promptOut.innerHTML = PROMPTS[what];
+  prompted = what ?? '';
+};
 const showHud = (): void => {
   bladesOut.textContent = Math.round(blades).toLocaleString();
   const m = Math.floor(seconds / 60);
   timeOut.textContent = `${m}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
-  const gait = player.angeling ? 'making a snow angel' : player.rolling ? 'rolling' : player.sprinting ? 'sprinting' : '';
-  promptOut.hidden = !player.canAngel;
+  const gait = player.angeling ? 'making a snow angel' : player.rolling ? 'rolling' : player.sprinting ? 'sprinting'
+             : snow && snowballs.holding ? 'carrying a snowball' : '';
+  showPrompt();
   const where = snow && player.mode === 'lying' ? 'lying in the snow' : MODE_NAMES[player.mode];
   modeOut.textContent = gait ? `${where}, ${gait}` : where;
   crosshair.classList.toggle('touching', player.brushing);
@@ -435,6 +475,8 @@ const showHud = (): void => {
     lieOut.textContent = player.mode === 'lying' ? 'stand' : 'lie';
     jumpOut.textContent = player.mode === 'fly' ? 'up' : 'jump';
   }
+  // winding up a throw swells the crosshair
+  crosshair.style.transform = winding ? `scale(${1 + windUp() * 1.8})` : '';
   const left = nudges.left;
   timerOut.parentElement!.hidden = left === null;
   if (left !== null) timerOut.textContent = left;
@@ -456,7 +498,9 @@ const frame = (): void => {
   // snowballs roll on behind the menu too, but only you on the ground can push them
   const feet = player.feet;
   const pushing = stage !== 'menu' && !titled && player.mode !== 'fly';
-  snowballs.update(dt, pushing ? feet : null, feet.clone().sub(lastFeet));
+  // you cannot carry a ball lying down
+  if (player.mode === 'lying') snowballs.letGo();
+  snowballs.update(dt, pushing ? feet : null, feet.clone().sub(lastFeet), fade * WEAR_SLOWER, camera.position, camera.getWorldDirection(look));
   lastFeet.copy(feet);
   trail.update(renderer, dt, fade, fade * WEAR_SLOWER);
   shared.uTrail.value = trail.texture;
@@ -480,6 +524,7 @@ const frame = (): void => {
   (shared.uCam.value as THREE.Vector3).copy(view.position);
   sky.position.copy(view.position);
   pollen.update(dt, shared.uTime.value as number, shared.uWind.value as THREE.Vector2);
+  powder.update(dt, shared.uTime.value as number, shared.uWind.value as THREE.Vector2);
   stars.update(dt, view.position, !titled && player.mode === 'lying' && !player.rolling);
   fireflies.update(dt, shared.uTime.value as number, view.position, night && !snow);
   renderer.render(scene, view);

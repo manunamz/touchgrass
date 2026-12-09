@@ -8,7 +8,7 @@ import { Stamp } from './world/trail';
 // over through the grass, or lie still and sweep arms and legs into an angel. Double-tap Space to
 // fly up and see your traces from above; the brush still reaches the ground from up there.
 // In snow your feet leave prints instead of a pressed swath, lying down leaves the shape of you,
-// the angel waits for you to ask for it (F, or a click), and F on your feet packs a snowball.
+// the angel waits for you to ask for it (F, or a click), and F on your feet is for snowballs.
 
 /** How you are moving through the meadow. */
 export type Mode = 'walk' | 'fly' | 'lying';
@@ -54,8 +54,10 @@ export class Player {
   angeling = false;
   /** Called with the middle of the body when an angel is finished. */
   onAngel: ((at: THREE.Vector2) => void) | null = null;
-  /** Called with a spot just ahead of you to pack a snowball there. */
-  onSnowball: ((at: THREE.Vector2) => void) | null = null;
+  /** In snow, called when F is pressed on your feet or in the air: for packing, lifting and setting down snowballs. */
+  onUse: (() => void) | null = null;
+  /** Nudges where you stand out of anything solid, given the height of your feet and how tall you are. */
+  keepOut: ((at: THREE.Vector2, foot: number, height: number) => void) | null = null;
   readonly camera: THREE.PerspectiveCamera;
   private keys: Set<string> = new Set();
   private taps: Map<string, number> = new Map();
@@ -137,15 +139,14 @@ export class Player {
     this.sprinting = false;
   }
 
-  /** In snow: lying down, starts a snow angel; on your feet, packs a snowball just ahead. */
+  /** In snow: lying down, starts a snow angel; otherwise it is for the snowballs. */
   make(): void {
     if (!this.snow) return;
     if (this.canAngel) {
       this.angeling = true;
       this.angelTime = 0;
-    } else if (this.mode === 'walk' && this.grounded) {
-      const ahead = new THREE.Vector2(-Math.sin(this.yaw), -Math.cos(this.yaw));
-      this.onSnowball?.(this.feet.addScaledVector(ahead, 0.9));
+    } else if (this.mode !== 'lying') {
+      this.onUse?.();
     }
   }
 
@@ -226,6 +227,12 @@ export class Player {
     if (this.mode !== 'fly') this.drift.set(0, 0);
     this.x = THREE.MathUtils.clamp(this.x + move.x, -BOUND, BOUND);
     this.z = THREE.MathUtils.clamp(this.z + move.y, -BOUND, BOUND);
+    if (this.keepOut) {
+      const at = new THREE.Vector2(this.x, this.z);
+      this.keepOut(at, heightAt(this.x, this.z) + Math.max(0, this.alt - EYE), this.mode === 'lying' ? 0.5 : 1.8);
+      this.x = at.x;
+      this.z = at.y;
+    }
 
     this.place(dt, ahead);
     this.step();
