@@ -2,7 +2,7 @@
 
 [![underhood: no magic](https://underhood-badge.netlify.app/badges/code-only.svg)](https://underhood-badge.netlify.app)
 
-[![Demo: the title view of a green hill under a blue sky; walking backward as a trail forms in the grass, running a hand through it, rolling, and flying up over the trail; the same meadow at golden hour, then at night lying back under the stars; then colorify mode, where the valley is gray under overcast and touch brings the color back](media/demo.webp)](media/demo.mp4)
+<a href="media/demo.mp4"><img src="media/demo.webp" width="49%" alt="Demo: the title view of a green hill under a blue sky; walking backward as a trail forms in the grass, running a hand through it, rolling, and flying up over the trail; the same meadow at golden hour, then at night lying back under the stars; then colorify mode, where the valley is gray under overcast and touch brings the color back"></a> <a href="media/snow.mp4"><img src="media/snow.webp" width="49%" alt="Snow demo: the menu with snow picked; backing downhill through falling snow as footprints form; lying down to sweep a snow angel, then standing up and turning round to look at it; pushing a snowball downhill as it grows; clicking up a snowball and setting it on a stack on a hilltop; throwing snowballs that knock the stack apart; flying up over the hill"></a>
 
 A first-person meadow of rolling green hills under a blue sky. Every step and every touch presses the grass flat, like an angel in snow, and the grass slowly stands back up behind you. Tread the same way often enough and the grass wears down to a real dirt path, which takes far longer to grow back. Fly up and look down to see what you left.
 
