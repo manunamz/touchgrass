@@ -208,13 +208,18 @@ export class Snowballs {
       this.setDown(held, eye, look);
       return;
     }
-    const hit = this.pick(eye, look, REACH, SLACK);
-    if (hit && this.liftable(hit.ball)) {
-      hit.ball.held = true;
-      hit.ball.vel.set(0, 0);
-      return;
-    }
+    if (this.take(eye, look)) return;
     this.make(new THREE.Vector2(eye.x, eye.z).addScaledVector(flat(look), 1.2));
+  }
+
+  /** Picks up the small ball you look at, if there is one and your hands are free; true if it did. */
+  take(eye: THREE.Vector3, look: THREE.Vector3): boolean {
+    if (this.holding) return false;
+    const hit = this.pick(eye, look, REACH, SLACK);
+    if (!hit || !this.liftable(hit.ball)) return false;
+    hit.ball.held = true;
+    hit.ball.vel.set(0, 0);
+    return true;
   }
 
   /** What F would do with the balls where you look, for the hint under the crosshair. */

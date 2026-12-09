@@ -367,8 +367,9 @@ canvas.addEventListener('mousedown', (e) => {
     return;
   }
   if (e.button !== 0) return;
-  // lying in snow, a click is the button for an angel
+  // lying in snow, a click is the button for an angel; on foot, a click on a small ball picks it up
   if (player.canAngel) player.make();
+  else if (snow && player.mode !== 'lying' && snowballs.take(camera.position, camera.getWorldDirection(look))) return;
   else player.brushing = true;
 });
 document.addEventListener('mouseup', (e) => {
@@ -423,8 +424,8 @@ const promptOut = el<HTMLDivElement>('prompt');
 // the hint under the crosshair, for what F (or a click) does right here
 const PROMPTS = {
   angel: '<b>F</b> or <b>click</b> to make a snow angel',
-  'pick up': '<b>F</b> to pick it up',
-  'set down': '<b>F</b> to set it down · <b>click</b> to throw it',
+  'pick up': '<b>click</b> or <b>F</b> to pick it up',
+  'set down': '<b>click</b> to throw it · <b>F</b> to set it down',
 };
 let prompted = '';
 const showPrompt = (): void => {
