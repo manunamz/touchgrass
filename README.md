@@ -13,9 +13,25 @@ The title screen is the meadow itself, framed from a still camera on a broad gre
 - **cosy**: the meadow as it is. Nothing to do but be there.
 - **colorify**: the valley has gone gray under a heavy overcast. Touching it from the ground brings the color back: steps, your hand, rolling, and above all grass angels, which bloom a wide circle. Color bleeds a few meters outward from wherever you have been. As the valley comes back the clouds thin and part, and when it is all green the sky is clear. Progress is saved in the browser, and the card says in words how far along you are. Touching from the air does not count.
 
-## Snow
+## Grass or snow
 
-**Ground** on the card switches the meadow to snow. Each step leaves a footprint, left and right in turn, and walking the same way enough times packs a grey path. Lie down and you leave the shape of yourself; press **F** or click while lying there to sweep a snow angel. On your feet, **F** packs a snowball just ahead of you. Walk into it to push it along, or set it on a slope and it rolls off downhill by itself. Every meter it rolls it picks up snow, so a ball grows as it goes and presses a track behind it. A click (or **F**) on a ball no more than about 90 cm across picks it up, and **F** sets it down where you look: on the snow, on top of another ball, or in the gap between two. There is no grid; a ball rests wherever it settles, so a row of big balls with small ones in the gaps makes a wall. Anything resting on another ball stays put, and so does a ball holding one up, and you can't walk through them. Built or not, every ball slowly melts, on the same clock as a worn path. **Right-click** throws a snowball, harder the longer you hold the button. It bursts where it lands, knocks a little snow off whatever it hits, and knocks a loose ball rolling. A hard enough hit knocks a ball out of a stack or a wall, even from the bottom, and whatever it held up comes down; the heavier the load on it, the harder you have to throw. A click while you carry a ball throws that one instead, slower the bigger it is, and it stays where it comes down. Snow falls through the day, in long, slow spells, under a soft white sky; the night is clear and still.
+**Ground** on the card switches the meadow between grass and snow. Both keep the same walking, flying, rolling, light and trace settings; what you leave behind, and what you can do with it, differs.
+
+| | grass | snow |
+|---|---|---|
+| a step | presses the blades flat around you | leaves a footprint, left and right in turn |
+| a well-trodden way | wears down to a dirt path | packs into a grey path |
+| hold click | runs your hand through the grass where you look | presses the snow where you look |
+| lying down (**E**) | leaves the shape of you; lie still and a grass angel sweeps by itself | leaves the shape of you; **F** or a click sweeps a snow angel |
+| **F** on foot | — | packs a snowball just ahead of you, or picks up the small ball you look at, or sets down the one you carry |
+| building | — | pick up a ball no more than about 90 cm across (a click or **F**) and set it down on the snow, on another ball, or in the gap between two. No grid: a row of big balls with small ones in the gaps makes a wall, and you can't walk through what you build |
+| rolling a ball | — | walk into one to push it, or set it on a slope and it rolls off downhill; it grows with every meter it rolls and presses a track behind it |
+| throwing | — | **right-click** throws a snowball packed in your hand, and a click throws the ball you carry; hold either to throw harder. A hit chips snow off a ball and knocks a loose one rolling; a hard one knocks a ball out of a stack or a wall, even from the bottom, and what it held up comes down |
+| what you leave | the grass stands back up; a dirt path takes far longer | the footprints fill in; built snowballs melt on the same clock as a worn path |
+| puffs | pollen, where you touch it by day | powder, where a snowball bursts |
+| sky | blue, with clouds | snow falls through the day in long, slow spells, under a soft white sky |
+| night | fireflies | clear and still |
+| the counter | blades touched | flakes pressed |
 
 ## Go touch real grass
 
