@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 
-// Pollen motes that a touch lofts into the sunlight. A small pool, reused oldest first.
+// Pollen motes that a touch lofts into the sunlight. A small pool, reused oldest first. The same
+// pool in white is powdery snow, which is drawn over the scene rather than added to it, so it
+// shows against a bright sky.
 
 const COUNT = 600;
 const LIFE = 4;
@@ -18,11 +20,12 @@ void main() {
 `;
 
 const fragmentShader = `
+uniform vec3 uColor;
 varying float vLife;
 void main() {
   float r = length(gl_PointCoord - 0.5) * 2.0;
   float a = (1.0 - smoothstep(0.2, 1.0, r)) * min(vLife * 2.0, 1.0) * 0.8;
-  gl_FragColor = vec4(vec3(1.0, 0.86, 0.5) * a, a);
+  gl_FragColor = vec4(uColor * a, a);
 }
 `;
 
@@ -34,17 +37,20 @@ export class Pollen {
   private life: Float32Array = new Float32Array(COUNT);
   private next = 0;
 
-  constructor() {
+  constructor(color = 0xffdb80, glow = true) {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(this.position, 3));
     geometry.setAttribute('life', new THREE.BufferAttribute(this.life, 1));
     const material = new THREE.ShaderMaterial({
       vertexShader,
       fragmentShader,
-      uniforms: { uScale: { value: 800 } },
+      uniforms: { uScale: { value: 800 }, uColor: { value: new THREE.Color(color) } },
       transparent: true,
       depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      blending: glow ? THREE.AdditiveBlending : THREE.CustomBlending,
+      // premultiplied alpha, drawn over
+      blendSrc: THREE.OneFactor,
+      blendDst: THREE.OneMinusSrcAlphaFactor,
     });
     this.points = new THREE.Points(geometry, material);
     this.points.frustumCulled = false;
