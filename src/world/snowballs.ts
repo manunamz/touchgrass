@@ -16,8 +16,9 @@ import { Stamp } from './trail';
 // on top drops. Everything melts slowly, on the same clock as a worn path.
 //
 // And they can be thrown: a small one packed in the hand bursts where it lands, and a carried ball
-// flies slower the bigger it is and stays where it comes down. A hit knocks a loose ball rolling,
-// and a hard enough one knocks the top off a stack.
+// flies slower the bigger it is and stays where it comes down. A hit knocks a little snow off what
+// it strikes and a loose ball rolling, and a hard enough one knocks a ball out of a stack or a
+// wall, even from underneath, so whatever it held up comes down.
 
 const MAX = 60;
 const START_RADIUS = 0.22;
@@ -51,6 +52,11 @@ const THROWN = 0.085;
 const FLICK = 7;
 const HURL = 22;
 const FALL = 9.8;
+// a hit knocks off snow, this many times the thrown ball's own at full speed, and a ball in a
+// stack or a wall is knocked out of it by a push faster than KNOCK, for LOOSE seconds
+const CHIP = 4;
+const KNOCK = 0.5;
+const LOOSE = 0.6;
 
 const vertexShader = `
 varying vec3 vWorld;
@@ -96,6 +102,8 @@ type Ball = {
   under: Ball[];
   /** whether anything rests on it */
   loaded: boolean;
+  /** seconds left of being knocked loose: it moves even where it rests on or holds up others */
+  loose: number;
 };
 
 /** A thrown snowball in the air; `ball` is the carried ball it was, if it was one. */
@@ -280,6 +288,7 @@ export class Snowballs {
     const shrink = Math.pow(0.5, dt / melt);
     [...this.balls].forEach((b) => {
       b.radius *= shrink;
+      b.loose = Math.max(0, b.loose - dt);
       if (b.radius < GONE) this.remove(b);
     });
 
@@ -356,12 +365,37 @@ export class Snowballs {
     });
   }
 
-  // a hit pushes a loose ball off rolling, and nudges the top of a stack off its seat
+  // a hit knocks a little snow off what it strikes and pushes a loose ball off rolling. A ball in a
+  // stack or a wall takes the weight of whatever rests on it too, but a hard enough hit knocks it
+  // out all the same, and what it held up comes down; a softer one only nudges it
   private knock(target: Ball, f: Flight): void {
-    const share = f.radius ** 3 / (f.radius ** 3 + target.radius ** 3);
+    const lost = f.radius ** 3 * CHIP * f.vel.length() / HURL;
+    target.radius = Math.cbrt(Math.max(target.radius ** 3 - lost, 0));
+    const mass = target.radius ** 3 + this.above(target);
+    const share = f.radius ** 3 / (f.radius ** 3 + mass);
     const push = new THREE.Vector2(f.vel.x, f.vel.z).multiplyScalar(share * 2);
-    if (!this.fixed(target)) target.vel.add(push);
-    else if (!target.loaded) target.pos.addScaledVector(push, 0.15);
+    if (!this.fixed(target)) {
+      target.vel.add(push);
+    } else if (push.length() > KNOCK) {
+      target.loose = LOOSE;
+      target.vel.copy(push);
+      // a little hop, so it comes up off its seat
+      target.y += 0.02;
+      target.vy = push.length() * 0.3;
+    } else if (!target.loaded) {
+      target.pos.addScaledVector(push, 0.15);
+    }
+  }
+
+  // how much snow rests on a ball, all the way up, as radius cubed
+  private above(b: Ball, seen = new Set<Ball>()): number {
+    let weight = 0;
+    this.balls.forEach((o) => {
+      if (seen.has(o) || !o.under.includes(b)) return;
+      seen.add(o);
+      weight += o.radius ** 3 / o.under.length + this.above(o, seen);
+    });
+    return weight;
   }
 
   // a small snowball bursts and is gone; a carried one comes down and stays, rolling on a little
@@ -391,7 +425,7 @@ export class Snowballs {
     const mesh = new THREE.Mesh(this.geometry, this.material);
     mesh.rotation.set(Math.random() * 6, Math.random() * 6, 0);
     const ball: Ball = {
-      mesh, pos: at.clone(), y: 0, vy: 0, vel: new THREE.Vector2(), radius: START_RADIUS, held: false, under: [], loaded: false,
+      mesh, pos: at.clone(), y: 0, vy: 0, vel: new THREE.Vector2(), radius: START_RADIUS, held: false, under: [], loaded: false, loose: 0,
     };
     ball.y = this.rest(ball);
     this.balls.push(ball);
@@ -405,9 +439,9 @@ export class Snowballs {
     this.balls.forEach((o) => { o.under = o.under.filter((u) => u !== b); });
   }
 
-  // a ball stands fast while it rests on another, or holds one up
+  // a ball stands fast while it rests on another, or holds one up, unless a hit knocked it loose
   private fixed(b: Ball): boolean {
-    return b.under.length > 0 || b.loaded;
+    return (b.under.length > 0 || b.loaded) && b.loose <= 0;
   }
 
   private liftable(b: Ball): boolean {
