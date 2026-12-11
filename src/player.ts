@@ -48,6 +48,8 @@ export class Player {
   rolling = false;
   /** A thumb stick's push, from -1 to 1: x to the right, y forward. */
   readonly stick: THREE.Vector2 = new THREE.Vector2();
+  /** Where a finger touches the screen, from -1 to 1 each way; the hand reaches there instead of where you look. */
+  pointing: THREE.Vector2 | null = null;
   /** Whether the meadow is under snow. */
   snow = false;
   /** In snow, whether a snow angel is being swept right now. */
@@ -135,6 +137,7 @@ export class Player {
   releaseAll(): void {
     this.keys.clear();
     this.stick.set(0, 0);
+    this.pointing = null;
     this.brushing = false;
     this.sprinting = false;
   }
@@ -300,7 +303,10 @@ export class Player {
       return;
     }
     const dir = new THREE.Vector3();
-    this.camera.getWorldDirection(dir);
+    // the camera was just placed, so bring its matrix up to date before casting through the finger
+    if (this.pointing) this.camera.updateMatrixWorld();
+    if (this.pointing) dir.set(this.pointing.x, this.pointing.y, 0.5).unproject(this.camera).sub(this.camera.position).normalize();
+    else this.camera.getWorldDirection(dir);
     const reach = this.mode === 'walk' ? 5 : 500;
     const hit = groundHit(this.camera.position, dir, reach);
     if (!hit) {
