@@ -73,7 +73,7 @@ Then open http://localhost:5391 (`PORT=8080 yarn start` for another port). The p
 | Esc | let go of the mouse to do something else; the meadow and your reminder keep going, and a click steps you back in |
 | Tab | open the menu: cosy or colorify, grass or snow, the light (clear day, golden hour, or night with a moon, stars and fireflies), how long traces last, and reminders |
 
-On a phone or tablet, fingers stand in for the keys and mouse: touch the grass anywhere and drag to run your hand through it. The stick waits faintly in the bottom left corner for walking (push it all the way forward to sprint, or left and right to roll while lying), and holding **look** and dragging turns the view. **jump** is Space (double-tap to fly, hold to rise), **down** is Shift, **lie** is E, and **menu** opens the menu.
+On a phone or tablet, fingers stand in for the keys and mouse: touch the grass anywhere and drag to run your hand through it. Two sticks wait faintly in the bottom corners: **walk** on the left (push it all the way forward to sprint, or left and right to roll while lying), and **look** on the right, which keeps turning the view for as long as you hold it over. **jump** is Space (double-tap to fly, hold to rise), **down** is Shift, **lie** is E, and **menu** opens the menu.
 
 ## System
 
@@ -89,7 +89,7 @@ On a phone or tablet, fingers stand in for the keys and mouse: touch the grass a
 - `src/world/sky.ts`, `pollen.ts`, `fireflies.ts`: the rest of the scene.
 - `src/nudge.ts`, `src/dial.ts`: the reminder timer, its chime and dial, and the nag lines.
 - `src/player.ts`: walking, Minecraft-style flying, the hand brush, rolling, the angel, and in snow the footprints and packing a snowball.
-- `src/thumbs.ts`: the touch screen's stick, looking and buttons.
+- `src/thumbs.ts`: the touch screen's walk and look sticks, its buttons, and touching the grass with a finger.
 - `src/page/`: the html template and stylesheet the build fills in.
 
 ## References
