@@ -51,6 +51,8 @@ Then open http://localhost:5391 (`PORT=8080 yarn start` for another port). The p
 | Esc | let go of the mouse to do something else; the meadow and your reminder keep going, and a click steps you back in |
 | Tab | open the menu: cosy or colorify, the light (clear day, golden hour, or night with a moon, stars and fireflies), how long traces last, and reminders |
 
+On a phone or tablet, thumbs stand in for the keys and mouse: a thumb on the left half of the screen grows a stick under it for walking (push it all the way forward to sprint, or left and right to roll while lying), and a thumb on the right half drags to look. Hold **touch** to run your hand through the grass, dragging it to look as you go. **jump** is Space (double-tap to fly, hold to rise), **down** is Shift, **lie** is E, and **menu** opens the menu.
+
 ## System
 
 - `src/world/trail.ts`: the trail map, a texture over the meadow that remembers how flat the grass is, which way it was pushed, and how worn the ground is by feet. It fades every frame and new touches are drawn into it on the gpu. Wear fades fifteen times slower than pressing, and about five passes over a spot wear it to dirt.
@@ -62,6 +64,7 @@ Then open http://localhost:5391 (`PORT=8080 yarn start` for another port). The p
 - `src/world/ground.ts`, `sky.ts`, `pollen.ts`, `fireflies.ts`: the rest of the scene.
 - `src/nudge.ts`, `src/dial.ts`: the reminder timer, its chime and dial, and the nag lines.
 - `src/player.ts`: walking, Minecraft-style flying, the hand brush, rolling and the angel.
+- `src/thumbs.ts`: the touch screen's stick, looking and buttons.
 - `src/page/`: the html template and stylesheet the build fills in.
 
 ## References
