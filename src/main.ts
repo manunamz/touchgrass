@@ -366,7 +366,8 @@ const thumbs = new Thumbs(player, {
   surface: canvas,
   stick: el<HTMLDivElement>('stick'),
   knob: el<HTMLDivElement>('knob'),
-  buttons: Array.from(document.querySelectorAll<HTMLButtonElement>('.thumb')),
+  look: el<HTMLButtonElement>('look'),
+  buttons: Array.from(document.querySelectorAll<HTMLButtonElement>('.thumb[data-key]')),
   active: () => stage === 'meadow',
 });
 el<HTMLButtonElement>('menu').addEventListener('click', () => setStage('menu'));

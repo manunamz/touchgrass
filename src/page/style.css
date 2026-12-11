@@ -352,17 +352,23 @@ body:not(.touch) .for-touch, .touch .for-keys { display: none; }
   padding: 5px 14px;
 }
 
+/* the stick waits faintly in the corner, and comes up clear while a thumb is on it */
 .stick {
-  position: fixed;
+  position: absolute;
+  left: max(28px, env(safe-area-inset-left));
+  bottom: max(28px, env(safe-area-inset-bottom));
   width: 112px;
   height: 112px;
-  margin: -56px 0 0 -56px;
+  pointer-events: auto;
+  touch-action: none;
   border-radius: 50%;
   border: 1.5px solid rgba(255, 250, 240, 0.55);
   background: rgba(60, 40, 10, 0.14);
+  opacity: 0.25;
+  transition: opacity 0.2s;
 }
 
-.stick[hidden] { display: none; }
+.stick.held { opacity: 1; }
 
 .knob {
   position: absolute;
