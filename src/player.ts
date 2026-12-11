@@ -28,6 +28,8 @@ const BODY_RADIUS = 0.26;
 const DOUBLE_TAP = 300;
 // wear a footstep adds per meter; about five passes over a spot wear it down to dirt
 const STEP_WEAR = 0.35;
+// a thumb stick pushed this far, mostly forward, sprints
+const STICK_SPRINT = 0.92;
 
 const ease = (dt: number, rate: number): number => 1 - Math.exp(-dt * rate);
 
@@ -37,6 +39,8 @@ export class Player {
   brushing = false;
   sprinting = false;
   rolling = false;
+  /** A thumb stick's push, from -1 to 1: x to the right, y forward. */
+  readonly stick: THREE.Vector2 = new THREE.Vector2();
   /** Called with the middle of the body when an angel is finished. */
   onAngel: ((at: THREE.Vector2) => void) | null = null;
   readonly camera: THREE.PerspectiveCamera;
@@ -103,6 +107,7 @@ export class Player {
   /** Lets go of every key, as when the window loses focus. */
   releaseAll(): void {
     this.keys.clear();
+    this.stick.set(0, 0);
     this.brushing = false;
     this.sprinting = false;
   }
@@ -121,9 +126,10 @@ export class Player {
   /** Moves, steps, brushes and places the camera for a frame `dt` seconds long. */
   update(dt: number): void {
     const held = (...codes: string[]): number => (codes.some((c) => this.keys.has(c)) ? 1 : 0);
-    const forward = held('KeyW', 'ArrowUp') - held('KeyS', 'ArrowDown');
-    const strafe = held('KeyD', 'ArrowRight') - held('KeyA', 'ArrowLeft');
+    const forward = THREE.MathUtils.clamp(held('KeyW', 'ArrowUp') - held('KeyS', 'ArrowDown') + this.stick.y, -1, 1);
+    const strafe = THREE.MathUtils.clamp(held('KeyD', 'ArrowRight') - held('KeyA', 'ArrowLeft') + this.stick.x, -1, 1);
     const shift = held('ShiftLeft', 'ShiftRight');
+    if (this.stick.length() > STICK_SPRINT && this.stick.y > 0.7 && this.mode !== 'lying') this.sprinting = true;
     if (forward <= 0) this.sprinting = false;
 
     if (this.aim !== null) {
