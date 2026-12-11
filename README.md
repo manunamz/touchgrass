@@ -73,7 +73,7 @@ Then open http://localhost:5391 (`PORT=8080 yarn start` for another port). The p
 | Esc | let go of the mouse to do something else; the meadow and your reminder keep going, and a click steps you back in |
 | Tab | open the menu: cosy or colorify, grass or snow, the light (clear day, golden hour, or night with a moon, stars and fireflies), how long traces last, and reminders |
 
-On a phone or tablet, thumbs stand in for the keys and mouse: a thumb on the left half of the screen grows a stick under it for walking (push it all the way forward to sprint, or left and right to roll while lying), and a thumb on the right half drags to look. Hold **touch** to run your hand through the grass, dragging it to look as you go. **jump** is Space (double-tap to fly, hold to rise), **down** is Shift, **lie** is E, and **menu** opens the menu.
+On a phone or tablet, fingers stand in for the keys and mouse: touch the grass anywhere and drag to run your hand through it. The stick waits faintly in the bottom left corner for walking (push it all the way forward to sprint, or left and right to roll while lying), and holding **look** and dragging turns the view. **jump** is Space (double-tap to fly, hold to rise), **down** is Shift, **lie** is E, and **menu** opens the menu.
 
 ## System
 
