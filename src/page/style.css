@@ -330,7 +330,7 @@ h1 {
 /* thumbs: on a touch screen the keys' hints give way to a stick and buttons */
 body:not(.touch) .for-touch, .touch .for-keys { display: none; }
 .touch #view { touch-action: none; }
-.touch .nag { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 190px); }
+.touch .nag { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 250px); }
 
 .thumbs, .thumb, .menu {
   -webkit-user-select: none;
@@ -402,27 +402,25 @@ body:not(.touch) .for-touch, .touch .for-keys { display: none; }
 
 .stick.held .name { opacity: 0; }
 
-/* two by two in the reach of a right thumb, the look stick biggest and nearest the corner */
-.buttons {
+/* the look stick sits in the corner as far in as the walk stick, so a knob pushed to the rim stays on
+   the screen, and its buttons are spaced round it on an arc */
+.ring {
   position: absolute;
-  /* as far in as the walk stick, so a knob pushed to the rim stays on the screen */
   right: max(28px, env(safe-area-inset-right));
   bottom: max(28px, env(safe-area-inset-bottom));
-  display: grid;
-  grid-template-columns: auto auto;
-  gap: 12px;
-  align-items: center;
-  justify-items: center;
 }
 
 .thumb {
+  position: absolute;
+  transform: translate(-50%, -50%);
   pointer-events: auto;
   touch-action: none;
   width: 60px;
   height: 60px;
   border-radius: 50%;
   font: inherit;
-  font-size: 13px;
+  font-size: 12px;
+  padding: 0;
   font-weight: 600;
   color: var(--hud);
   text-shadow: var(--hud-shadow);
@@ -431,6 +429,7 @@ body:not(.touch) .for-touch, .touch .for-keys { display: none; }
 }
 
 .thumb.held { background: rgba(255, 250, 240, 0.4); }
+.thumb[hidden] { display: none; }
 
 @media (max-width: 560px) {
   .corner.left .mode, .keys, .touch .title { display: none; }
