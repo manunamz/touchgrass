@@ -352,23 +352,26 @@ body:not(.touch) .for-touch, .touch .for-keys { display: none; }
   padding: 5px 14px;
 }
 
-/* the stick waits faintly in the corner, and comes up clear while a thumb is on it */
+/* the sticks wait faintly, each named, and come up clear while a thumb is on them */
 .stick {
-  position: absolute;
-  left: max(28px, env(safe-area-inset-left));
-  bottom: max(28px, env(safe-area-inset-bottom));
+  position: relative;
   width: 112px;
   height: 112px;
   pointer-events: auto;
   touch-action: none;
   border-radius: 50%;
-  border: 1.5px solid rgba(255, 250, 240, 0.55);
-  background: rgba(60, 40, 10, 0.14);
-  opacity: 0.25;
-  transition: opacity 0.2s;
+  border: 1.5px solid rgba(255, 250, 240, 0.3);
+  background: rgba(60, 40, 10, 0.06);
+  transition: border-color 0.2s, background 0.2s;
 }
 
-.stick.held { opacity: 1; }
+.stick.walk {
+  position: absolute;
+  left: max(28px, env(safe-area-inset-left));
+  bottom: max(28px, env(safe-area-inset-bottom));
+}
+
+.stick.held { border-color: rgba(255, 250, 240, 0.55); background: rgba(60, 40, 10, 0.14); }
 
 .knob {
   position: absolute;
@@ -380,13 +383,31 @@ body:not(.touch) .for-touch, .touch .for-keys { display: none; }
   border-radius: 50%;
   background: rgba(255, 250, 240, 0.75);
   box-shadow: var(--hud-shadow);
+  opacity: 0.2;
+  transition: opacity 0.2s;
 }
 
-/* two by two in the reach of a right thumb, touch biggest and nearest the corner */
+.stick.held .knob { opacity: 1; }
+
+.stick .name {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  font-weight: 600;
+  opacity: 0.9;
+  transition: opacity 0.2s;
+}
+
+.stick.held .name { opacity: 0; }
+
+/* two by two in the reach of a right thumb, the look stick biggest and nearest the corner */
 .buttons {
   position: absolute;
-  right: max(16px, env(safe-area-inset-right));
-  bottom: max(16px, env(safe-area-inset-bottom));
+  /* as far in as the walk stick, so a knob pushed to the rim stays on the screen */
+  right: max(28px, env(safe-area-inset-right));
+  bottom: max(28px, env(safe-area-inset-bottom));
   display: grid;
   grid-template-columns: auto auto;
   gap: 12px;
@@ -409,7 +430,6 @@ body:not(.touch) .for-touch, .touch .for-keys { display: none; }
   border: 1.5px solid rgba(255, 250, 240, 0.55);
 }
 
-.thumb.big { width: 84px; height: 84px; font-size: 15px; }
 .thumb.held { background: rgba(255, 250, 240, 0.4); }
 
 @media (max-width: 560px) {

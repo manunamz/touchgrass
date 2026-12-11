@@ -364,9 +364,8 @@ if (coarse) useThumbs();
 document.addEventListener('touchstart', useThumbs, { once: true, capture: true });
 const thumbs = new Thumbs(player, {
   surface: canvas,
-  stick: el<HTMLDivElement>('stick'),
-  knob: el<HTMLDivElement>('knob'),
-  look: el<HTMLButtonElement>('look'),
+  walk: el<HTMLDivElement>('walk'),
+  look: el<HTMLDivElement>('look'),
   buttons: Array.from(document.querySelectorAll<HTMLButtonElement>('.thumb[data-key]')),
   active: () => stage === 'meadow',
 });
