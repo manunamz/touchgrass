@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Dial } from './dial';
 import { Nag, Nudges } from './nudge';
 import { Mode, Player } from './player';
+import { Thumbs } from './thumbs';
 import { Bloom } from './world/bloom';
 import { Fireflies } from './world/fireflies';
 import { makeGrass } from './world/grass';
@@ -58,8 +59,9 @@ const shared = makeShared();
 const trail = new Trail(renderer, shared.uWorld.value as number);
 const bloom = new Bloom(renderer, shared.uWorld.value as number);
 
-// a phone gets half the blades
-const light = window.matchMedia('(pointer: coarse)').matches ? 0.7 : 1;
+// a phone gets half the blades, and thumbs in place of the keys and mouse
+const coarse = window.matchMedia('(pointer: coarse)').matches;
+const light = coarse ? 0.7 : 1;
 const sky = makeSky(shared);
 scene.add(sky);
 scene.add(makeGround(900, shared));
@@ -223,8 +225,9 @@ new Dial(el<HTMLDivElement>('dial'), {
 });
 showTimer(savedTimer);
 nudges.every(savedTimer);
-// any click on the page lets the chime play later
+// any click on the page lets the chime play later; a phone counts only the lifting of a thumb
 document.addEventListener('pointerdown', () => nudges.wake());
+document.addEventListener('touchend', () => nudges.wake());
 
 // the card's words follow the game and whether you have stepped in yet
 let started = false;
@@ -270,6 +273,7 @@ const setStage = (next: Stage): void => {
   awayNote.hidden = stage !== 'away';
   if (stage === 'meadow') return;
   player.releaseAll();
+  thumbs.releaseAll();
   saveValley();
   if (stage !== 'menu') return;
   if (locked) document.exitPointerLock();
@@ -278,6 +282,11 @@ const setStage = (next: Stage): void => {
   el<HTMLButtonElement>('go').focus();
 };
 const enterMeadow = (): void => {
+  // thumbs look by dragging, so there is no mouse to hold
+  if (touchy) {
+    setStage('meadow');
+    return;
+  }
   const failed = (err: unknown): void => {
     // once holding the mouse has worked, a refusal is the browser's short wait after Esc:
     // stay away and let the next click try again
@@ -309,6 +318,22 @@ document.addEventListener('pointerlockchange', () => {
     setStage('away');
   }
 });
+// thumbs: from the start on a phone or tablet, or from the first touch on a screen that has both
+let touchy = false;
+const useThumbs = (): void => {
+  touchy = true;
+  document.body.classList.add('touch');
+};
+if (coarse) useThumbs();
+document.addEventListener('touchstart', useThumbs, { once: true, capture: true });
+const thumbs = new Thumbs(player, {
+  surface: canvas,
+  stick: el<HTMLDivElement>('stick'),
+  knob: el<HTMLDivElement>('knob'),
+  buttons: Array.from(document.querySelectorAll<HTMLButtonElement>('.thumb')),
+  active: () => stage === 'meadow',
+});
+el<HTMLButtonElement>('menu').addEventListener('click', () => setStage('menu'));
 let held = false;
 document.addEventListener('mousemove', (e) => {
   if (stage === 'meadow' && (locked || held)) player.look(e.movementX, e.movementY);
@@ -362,6 +387,8 @@ resize();
 const bladesOut = el<HTMLSpanElement>('blades');
 const timeOut = el<HTMLSpanElement>('time');
 const modeOut = el<HTMLSpanElement>('mode');
+const lieOut = el<HTMLButtonElement>('lie');
+const jumpOut = el<HTMLButtonElement>('jump');
 const showHud = (): void => {
   bladesOut.textContent = Math.round(blades).toLocaleString();
   const m = Math.floor(seconds / 60);
@@ -369,6 +396,10 @@ const showHud = (): void => {
   const gait = player.rolling ? 'rolling' : player.sprinting ? 'sprinting' : '';
   modeOut.textContent = gait ? `${MODE_NAMES[player.mode]}, ${gait}` : MODE_NAMES[player.mode];
   crosshair.classList.toggle('touching', player.brushing);
+  if (touchy) {
+    lieOut.textContent = player.mode === 'lying' ? 'stand' : 'lie';
+    jumpOut.textContent = player.mode === 'fly' ? 'up' : 'jump';
+  }
   const left = nudges.left;
   timerOut.parentElement!.hidden = left === null;
   if (left !== null) timerOut.textContent = left;

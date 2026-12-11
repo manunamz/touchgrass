@@ -306,8 +306,87 @@ h1 {
 
 .fine { margin: 8px 0 0; font-size: 12px; color: var(--ink-soft); text-align: center; }
 
+/* thumbs: on a touch screen the keys' hints give way to a stick and buttons */
+body:not(.touch) .for-touch, .touch .for-keys { display: none; }
+.touch #view { touch-action: none; }
+.touch .nag { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 190px); }
+
+.thumbs, .thumb, .menu {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.menu {
+  pointer-events: auto;
+  align-self: center;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--hud);
+  background: rgba(60, 40, 10, 0.18);
+  border: 1px solid rgba(255, 250, 240, 0.5);
+  border-radius: 99px;
+  padding: 5px 14px;
+}
+
+.stick {
+  position: fixed;
+  width: 112px;
+  height: 112px;
+  margin: -56px 0 0 -56px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 250, 240, 0.55);
+  background: rgba(60, 40, 10, 0.14);
+}
+
+.stick[hidden] { display: none; }
+
+.knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 48px;
+  height: 48px;
+  margin: -24px 0 0 -24px;
+  border-radius: 50%;
+  background: rgba(255, 250, 240, 0.75);
+  box-shadow: var(--hud-shadow);
+}
+
+/* two by two in the reach of a right thumb, touch biggest and nearest the corner */
+.buttons {
+  position: absolute;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 12px;
+  align-items: center;
+  justify-items: center;
+}
+
+.thumb {
+  pointer-events: auto;
+  touch-action: none;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--hud);
+  text-shadow: var(--hud-shadow);
+  background: rgba(60, 40, 10, 0.2);
+  border: 1.5px solid rgba(255, 250, 240, 0.55);
+}
+
+.thumb.big { width: 84px; height: 84px; font-size: 15px; }
+.thumb.held { background: rgba(255, 250, 240, 0.4); }
+
 @media (max-width: 560px) {
-  .corner.left .mode, .keys { display: none; }
+  .corner.left .mode, .keys, .touch .title { display: none; }
   .card { padding: 22px 20px 18px; }
   .veil.opening { place-items: end center; padding: 16px; }
   h1 { font-size: 32px; }

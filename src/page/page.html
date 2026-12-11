@@ -17,7 +17,7 @@
 <div class="crosshair" id="crosshair" aria-hidden="true" hidden></div>
 
 <div class="hud" id="hud" hidden>
-  <div class="corner left"><span class="title">touch grass</span><span class="mode" id="mode">on foot</span></div>
+  <div class="corner left"><button type="button" class="menu for-touch" id="menu">menu</button><span class="title">touch grass</span><span class="mode" id="mode">on foot</span></div>
   <div class="corner right">
     <div class="stat"><span id="blades">0</span><small>blades touched</small></div>
     <div class="stat"><span id="time">0:00</span><small>in the meadow</small></div>
@@ -25,7 +25,16 @@
   </div>
   <div class="nag" id="nag" role="status" aria-live="polite"></div>
   <div class="away" id="away" hidden><b>Mouse let go.</b> The meadow keeps going, and so does your reminder.<br><b>Click</b> to step back in · <b>Tab</b> for the menu</div>
-  <div class="keys" id="keys"><b>WASD</b> walk · <b>W W</b> sprint · <b>hold click</b> touch · <b>E</b> lie down, then <b>A D</b> roll · <b>Space Space</b> fly · <b>Esc</b> let go of the mouse · <b>Tab</b> menu</div>
+  <div class="thumbs for-touch">
+    <div class="stick" id="stick" hidden><div class="knob" id="knob"></div></div>
+    <div class="buttons">
+      <button type="button" class="thumb" data-key="KeyE" id="lie">lie</button>
+      <button type="button" class="thumb" data-key="ShiftLeft" id="down">down</button>
+      <button type="button" class="thumb" data-key="Space" id="jump">jump</button>
+      <button type="button" class="thumb big" data-key="brush">touch</button>
+    </div>
+  </div>
+  <div class="keys for-keys" id="keys"><b>WASD</b> walk · <b>W W</b> sprint · <b>hold click</b> touch · <b>E</b> lie down, then <b>A D</b> roll · <b>Space Space</b> fly · <b>Esc</b> let go of the mouse · <b>Tab</b> menu</div>
 </div>
 
 <div class="veil opening" id="veil">
@@ -33,7 +42,14 @@
     <h1>touch grass</h1>
     <p class="lede" id="lede"></p>
     <p class="progress" id="progress" hidden></p>
-    <ul class="how">
+    <ul class="how for-touch">
+      <li><b>Left thumb</b> walk, wherever it lands; push all the way to sprint</li>
+      <li><b>Right thumb</b> drag to look</li>
+      <li><b>Hold touch</b> run your hand through the grass, and drag it to sweep</li>
+      <li><b>lie</b> lie down: lie still to make a grass angel, or push left or right to roll down the hill (<b>stand</b> to get up)</li>
+      <li>Double-tap <b>jump</b> to fly: hold <b>up</b> to rise, <b>down</b> to sink, double-tap again to drop. <b>menu</b> opens this menu</li>
+    </ul>
+    <ul class="how for-keys">
       <li><b>WASD</b> walk, double-tap <b>W</b> to sprint, <b>Shift</b> sneak, <b>Space</b> jump</li>
       <li><b>Hold click</b> run your hand through the grass</li>
       <li><b>E</b> lie down: lie still to make a grass angel, or <b>A</b>/<b>D</b> to roll down the hill (<b>E</b> again to stand)</li>
@@ -69,7 +85,8 @@
       <button type="button" class="seg" data-nag="relentlessly">relentlessly</button>
     </div>
     <button type="button" class="go" id="go">Step into the meadow</button>
-    <p class="fine" id="fine">Best with a mouse and keyboard.</p>
+    <p class="fine for-keys" id="fine">Best with a mouse and keyboard.</p>
+    <p class="fine for-touch">Best held sideways, with both thumbs.</p>
     <button type="button" class="restart" id="restart" hidden>Start the valley over</button>
   </div>
 </div>
