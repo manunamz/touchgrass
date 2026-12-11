@@ -73,7 +73,7 @@ Then open http://localhost:5391 (`PORT=8080 yarn start` for another port). The p
 | Esc | let go of the mouse to do something else; the meadow and your reminder keep going, and a click steps you back in |
 | Tab | open the menu: cosy or colorify, grass or snow, the light (clear day, golden hour, or night with a moon, stars and fireflies), how long traces last, and reminders |
 
-On a phone or tablet, fingers stand in for the keys and mouse: touch the grass anywhere and drag to run your hand through it. Two sticks wait faintly in the bottom corners: **walk** on the left (push it all the way forward to sprint, or left and right to roll while lying), and **look** on the right, which keeps turning the view for as long as you hold it over. **jump** is Space (double-tap to fly, hold to rise), **down** is Shift, **lie** is E, and **menu** opens the menu.
+On a phone or tablet, fingers stand in for the keys and mouse: touch the grass anywhere and drag to run your hand through it. Two sticks wait faintly in the bottom corners: **walk** on the left (push it all the way forward to sprint, or left and right to roll while lying), and **look** on the right, which keeps turning the view for as long as you hold it over. The buttons ring the look stick: **jump** is Space (double-tap to fly, hold to rise), **down** is Shift, and **lie** is E. In snow two more join them: the snow button is F, named for what it will do (**snowball**, **pick up**, **set down**, or **angel** while lying, when a tap on the snow does it too), and **throw** throws harder the longer it is held. **menu** opens the menu.
 
 ## System
 
