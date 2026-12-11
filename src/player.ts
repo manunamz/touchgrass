@@ -37,6 +37,8 @@ const DOUBLE_TAP = 300;
 const STEP_WEAR = 0.35;
 // a thumb stick pushed this far, mostly forward, sprints
 const STICK_SPRINT = 0.92;
+// a look stick pushed to its rim turns the view this many radians a second
+const TURN_RATE = 2.4;
 
 const ease = (dt: number, rate: number): number => 1 - Math.exp(-dt * rate);
 
@@ -48,6 +50,8 @@ export class Player {
   rolling = false;
   /** A thumb stick's push, from -1 to 1: x to the right, y forward. */
   readonly stick: THREE.Vector2 = new THREE.Vector2();
+  /** A look stick's push, from -1 to 1: x to the right, y up; held, it keeps turning the view. */
+  readonly turn: THREE.Vector2 = new THREE.Vector2();
   /** Where a finger touches the screen, from -1 to 1 each way; the hand reaches there instead of where you look. */
   pointing: THREE.Vector2 | null = null;
   /** Whether the meadow is under snow. */
@@ -137,6 +141,7 @@ export class Player {
   releaseAll(): void {
     this.keys.clear();
     this.stick.set(0, 0);
+    this.turn.set(0, 0);
     this.pointing = null;
     this.brushing = false;
     this.sprinting = false;
@@ -174,6 +179,13 @@ export class Player {
     if (this.stick.length() > STICK_SPRINT && this.stick.y > 0.7 && this.mode !== 'lying') this.sprinting = true;
     if (forward <= 0) this.sprinting = false;
 
+    // gentle near the middle for aiming, quick at the rim for turning round
+    if (this.turn.lengthSq() > 0) {
+      const rate = TURN_RATE * this.turn.length() * dt;
+      this.yaw -= this.turn.x * rate;
+      this.pitch = THREE.MathUtils.clamp(this.pitch + this.turn.y * rate, -1.55, 1.55);
+      this.aim = null;
+    }
     if (this.aim !== null) {
       this.pitch += (this.aim - this.pitch) * ease(dt, 3);
       if (Math.abs(this.aim - this.pitch) < 0.01) this.aim = null;
