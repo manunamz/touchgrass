@@ -310,6 +310,7 @@ const setStage = (next: Stage): void => {
   if (stage === 'meadow') return;
   player.releaseAll();
   thumbs.releaseAll();
+  winding = null;
   saveValley();
   if (stage !== 'menu') return;
   if (locked) document.exitPointerLock();
@@ -366,7 +367,23 @@ const thumbs = new Thumbs(player, {
   surface: canvas,
   walk: el<HTMLDivElement>('walk'),
   look: el<HTMLDivElement>('look'),
-  buttons: Array.from(document.querySelectorAll<HTMLButtonElement>('.thumb[data-key]')),
+  buttons: Array.from(document.querySelectorAll<HTMLButtonElement>('.thumb')),
+  acts: {
+    // held, a throw winds up as a right-click does; let go, it flies
+    throw: (down) => {
+      if (down) winding = { button: 2, since: performance.now() };
+      else if (winding) {
+        snowballs.throw(camera.position, camera.getWorldDirection(look), windUp());
+        winding = null;
+      }
+    },
+  },
+  // lying in snow, a tap on the snow is the button for an angel, as a click is
+  tap: () => {
+    if (!player.canAngel) return false;
+    player.make();
+    return true;
+  },
   active: () => stage === 'meadow',
 });
 el<HTMLButtonElement>('menu').addEventListener('click', () => setStage('menu'));
@@ -446,8 +463,16 @@ const timeOut = el<HTMLSpanElement>('time');
 const modeOut = el<HTMLSpanElement>('mode');
 const lieOut = el<HTMLButtonElement>('lie');
 const jumpOut = el<HTMLButtonElement>('jump');
+const useOut = el<HTMLButtonElement>('use');
+const throwOut = el<HTMLButtonElement>('throw');
 const promptOut = el<HTMLDivElement>('prompt');
 // the hint under the crosshair, for what F (or a click) does right here
+// on a touch screen the same hints name the buttons
+const TOUCH_PROMPTS = {
+  angel: 'tap <b>angel</b> or the snow to make a snow angel',
+  'pick up': '<b>pick up</b> to pick it up',
+  'set down': '<b>throw</b> it · <b>set down</b> to set it down',
+};
 const PROMPTS = {
   angel: '<b>F</b> or <b>click</b> to make a snow angel',
   'pick up': '<b>click</b> or <b>F</b> to pick it up',
@@ -459,7 +484,7 @@ const showPrompt = (): void => {
     : player.canAngel ? 'angel'
     : player.mode !== 'lying' ? snowballs.hint(camera.position, camera.getWorldDirection(look)) : null;
   promptOut.hidden = !what;
-  if (what && what !== prompted) promptOut.innerHTML = PROMPTS[what];
+  if (what && what !== prompted) promptOut.innerHTML = (touchy ? TOUCH_PROMPTS : PROMPTS)[what];
   prompted = what ?? '';
 };
 const showHud = (): void => {
@@ -475,6 +500,12 @@ const showHud = (): void => {
   if (touchy) {
     lieOut.textContent = player.mode === 'lying' ? 'stand' : 'lie';
     jumpOut.textContent = player.mode === 'fly' ? 'up' : 'jump';
+    // the snow button says what F would do here, and throwing is for your feet
+    useOut.hidden = !snow;
+    useOut.textContent = player.mode === 'lying' ? 'angel'
+      : snowballs.hint(camera.position, camera.getWorldDirection(look)) ?? 'snowball';
+    throwOut.hidden = !snow || player.mode === 'lying';
+    thumbs.arrange();
   }
   // winding up a throw swells the crosshair
   crosshair.style.transform = winding ? `scale(${1 + windUp() * 1.8})` : '';

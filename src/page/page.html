@@ -28,11 +28,13 @@
   <div class="prompt" id="prompt" hidden></div>
   <div class="thumbs for-touch">
     <div class="stick walk" id="walk"><div class="knob"></div><span class="name">walk</span></div>
-    <div class="buttons">
-      <button type="button" class="thumb" data-key="KeyE" id="lie">lie</button>
-      <button type="button" class="thumb" data-key="ShiftLeft" id="down">down</button>
-      <button type="button" class="thumb" data-key="Space" id="jump">jump</button>
+    <div class="ring">
       <div class="stick" id="look"><div class="knob"></div><span class="name">look</span></div>
+      <button type="button" class="thumb" data-key="Space" id="jump">jump</button>
+      <button type="button" class="thumb" data-key="ShiftLeft" id="down">down</button>
+      <button type="button" class="thumb" data-key="KeyE" id="lie">lie</button>
+      <button type="button" class="thumb" data-key="KeyF" id="use" hidden>snowball</button>
+      <button type="button" class="thumb" data-act="throw" id="throw" hidden>throw</button>
     </div>
   </div>
   <div class="keys for-keys" id="keys"><b>WASD</b> walk · <b>W W</b> sprint · <b>hold click</b> touch · <b>E</b> lie down, then <b>A D</b> roll · <span data-snowy hidden><b>F</b> snowball · <b>right-click</b> throw · </span><b>Space Space</b> fly · <b>Esc</b> let go of the mouse · <b>Tab</b> menu</div>
@@ -48,6 +50,7 @@
       <li><b>walk</b> the left stick; push all the way to sprint</li>
       <li><b>look</b> the right stick; hold it over and the view keeps turning that way</li>
       <li><b>lie</b> lie down: lie still to make a grass angel, or push walk left or right to roll down the hill (<b>stand</b> to get up)</li>
+      <li data-snowy hidden>In snow, <b>snowball</b> packs one: walk into it to push it along, or send it down a hill, and it grows as it rolls. Look at a small one and <b>pick up</b> lifts it; <b>set down</b> puts it on the snow or on other balls, to build with. Hold <b>throw</b> and let go to throw, harder the longer you hold. Lying down, <b>angel</b> or a tap on the snow makes a snow angel</li>
       <li>Double-tap <b>jump</b> to fly: hold <b>up</b> to rise, <b>down</b> to sink, double-tap again to drop. <b>menu</b> opens this menu</li>
     </ul>
     <ul class="how for-keys">
